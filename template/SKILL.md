@@ -16,17 +16,6 @@ cat /opt/data/documents/SCHEMA.md
 
 **Every time:** (1) new file/link/voice/image arrives, or (2) user wants to search, or (3) question about contracts/budgets/maintenance/notes → read SCHEMA.md first.
 
-## اگر آرشیو هنوز نصب نشده / If the archive is not installed yet
-
-```bash
-git clone https://github.com/net-packet/Hybrid_SQLiteFTS5-Karpathy_Wiki.git
-cd Hybrid_SQLiteFTS5-Karpathy_Wiki
-python3 src/setup.py --root ~/archive --verify
-```
-
-آخرین خط باید `VERIFY: PASS` باشد. اگر نبود، نصب نشده — موفقیت گزارش نکن؛ `wiki/layer4/Debug-Playbook.md` را بخوان.
-The last line must be `VERIFY: PASS`. If it is not, the install failed — do not report success; read `wiki/layer4/Debug-Playbook.md`.
-
 ## ساختار
 
 ```
@@ -52,13 +41,37 @@ The last line must be `VERIFY: PASS`. If it is not, the install failed — do no
    **Never modify `raw/` content.** It is the source of truth.
    > تنها استثنا: `raw/files/User-Reading-*.md` — فایل **فقط append + اصلاح علامت‌دار** است (بخش «منبع در حال مطالعه» را ببین).
    > Only exception: `raw/files/User-Reading-*.md` — **append-only + marked corrections** (see "Living Source" section).
+   > فایل اصلاح‌شدهٔ کاربر (`-v2`) استثنا نیست: با **نام تازه** کپی می‌شود و نسخهٔ قدیمی هم می‌ماند (قاعدهٔ ۷ج).
+   > A user-corrected file (`-v2`) is **not** an exception: it is copied under a **new name** and the old one stays (rule 7c).
 1ب. **ابزار یا کتابخانه‌ای را که کار می‌کرد، با فرض «خراب است» عوض نکن.** وقتی فونت یا کتابخانه‌ای قبلاً خروجی درست داده، اولین فرض این است که **لایهٔ خودت** خراب است — نه آن. یک جلسه کامل صرف تعویض فونت شد که علت واقعی دو بار اعمال bidi بود؛ راهنمای مرجع هم با همان فرض غلط بازنویسی شد. تسلسل: علائم را از داده بگیر، از نزدیک‌ترین لایه شروع کن، و تنها وقتی داده ثابت کرد بیرونی خراب است به آن برو.
    **Do not swap out a tool or library that was working, on the assumption that it is broken.** When a font or library has already produced correct output, the first hypothesis is that **your own layer** is wrong, not it. An entire session went into swapping fonts when the real fault was bidi applied twice — and the reference recipe got rewritten carrying the same wrong assumption. Sequence: get the signal from data, start with the innermost layer, and only reach outward once the data proves it.
 1ج. **قواعد اعتبارسنجی مجموعه را قبل از نوشتن اعمال کن.** اگر `COLLECTION.md` مجموعه‌ای بخش «قواعد اعتبارسنجی» دارد، آن قواعد **علاوه بر** قواعد این فایل اعمال می‌شوند — نه به‌جای آن‌ها. الان فقط `office-works` چنین بخشی دارد (چک حساب جدول‌های مالی). مجموعه‌های دیگر قاعدهٔ اضافه ندارند؛ آنجا چیزی برای اعمال نیست و نباید ساخته شود.
    **Apply a collection's validation rules before writing.** If a collection's `COLLECTION.md` has a "Validation Rules" section, those rules apply **on top of** this file's rules — never instead of them. Today only `office-works` has one (numeric-table arithmetic checks). Other collections have no extra rules; there is nothing to apply there and nothing should be invented.
+
 2. **هیچ فایلی بدون تأیید کاربر اضافه نمی‌شود.** اول موضوع را تشخیص بده، مجموعه را پیشنهاد بده، تأیید بگیر.
    **No file added without user confirmation.** Detect topic, propose collection, get approval.
-3. **هر عدد در `wiki/` باید ارجاع داشته باشد** (فایل + صفحه). بدون ارجاع، عدد ننویس.
+3. **سه بررسی حساب که واقعاً در فایل‌های اکسل پیدا می‌شوند / Three checks that actually fire on spreadsheets:**
+
+1. **جمع اعلامی vs اجزا:** `B17` باید برابر `C17+D17+E17` باشد. اگر فرمول `=SUM(...)` است، راستا و بازهٔ آن را بخوان — `=SUM(C7:C16)` که ردیف ۵ (سال جاری) را جا می‌گذارد، جمع را بی‌سروصدا کم می‌کند.
+   Stated total vs components; read the SUM's range — a range that skips the top data row silently undercounts.
+2. **فرمول ردیف پایین با ردیف‌های بالا هم‌شکل نیست:** جمع نهایی که از `Y6` شروع می‌شود در حالی که ردیف‌ها از `Y5` شروع می‌شوند، یا ستونی که جمع شده ولی ستون همسایه‌اش جمع نشده. با `data_only=False` فرمول‌ها را بکش و بازه‌های `SUM` را انسانی مقایسه کن — نه با جمع‌زدن مقادیر `data_only=True`.
+   A total row whose ranges disagree with the data rows; pull formulas with `data_only=False` and compare the ranges.
+3. **ستون مشتق‌شده با نسبت ثابت:** سهم دولت `=B/3`، یارانه `=X*S`، درآمد `=Σ(F*G)`. اگر یک ستون از یک عمل ساده می‌آید، ادعای «محاسبهٔ مستقل» ننویس؛ بنویس ستون از کدام ستون و با چه ضریبی می‌آید و آیا ضریب در همهٔ ردیف‌ها یکی است.
+   Derived columns: state the formula and its multiplier and whether it holds in every row — never present a derived column as an independent estimate.
+
+**قاعدهٔ ارجاع به شیت و ستون برای XLSX:** مرجع در صفحهٔ ویکی = نام فایل + نام شیت + بازهٔ ستون/ردیف (`Sheet1`، ستون B، ردیف ۲–۱۳). «صفحه» فقط برای PDF معنا دارد.
+**Citation shape for XLSX:** file + sheet name + column/row range. "Page" only applies to PDF.
+
+**PDF جدولی: با `extraction_mode="layout"` استخراج کن، نه حالت پیش‌فرض.** حالت پیش‌فرض متن را خط‌به‌خط می‌دهد و ترتیب ستون‌ها را از دست می‌دهد؛ در جدول راست‌به‌چپ نام فارسی هر ردیف از عددش جدا می‌افتد. `layout` ستون‌ها را حفظ می‌کند (متن RTL معکوس می‌شود، ولی خودِ ستون‌ها سالم می‌مانند). سپس هر عدد را با **توکن‌های عددی همان صفحه** پارس کن، نه با تقسیم سطری — ردیف‌های شکسته و مقادیر تکراری باعث می‌شوند چند ردیف بی‌سروصدا گم شوند (علائم: جمع با اختلاف منفی). `pdfplumber`/`PyMuPDF` نصب نیستند؛ `pypdf` کافی است.
+**Tabular PDF: extract with `extraction_mode="layout"`, not the default.** The default returns line-by-line text and drops column order — in an RTL table the Persian row label splits away from its number. `layout` keeps columns (RTL text comes out reversed, columns intact). Then parse numbers from **the numeric tokens of that page**, not from row splitting — wrapped rows and repeated values silently drop rows (symptom: a negative difference on the total). `pdfplumber`/`PyMuPDF` are not installed; `pypdf` suffices.
+
+**بررسی حسابی PDF را سه‌سطحی انجام بده.** علاوه بر پنج ستون در برابر«جمع کل»، **جمع ریزپروژه‌های هر صفحه** را در برابر ردیف مادر همان صفحه هم بگیر — این تنها راه گرفتن ردیف گم‌شده‌ای است که جمع کل را هنوز سر جای خود نگه می‌دارد. هر سه سطح را در بخش `## بررسی حساب` همان صفحه بنویس.
+**Run the arithmetic check at three levels for a PDF.** Besides columns vs the stated grand total, also check **the sub-project rows per page** against their parent row — the only way to catch a dropped row that leaves the grand total intact. Write all three levels into the page's `## Arithmetic Checks` section.
+
+**رشد درصدی را با مبنای اعلامی سند گزارش نکن.** وقتی ستون «مصوب سال قبل» در کنار ستون «متمم» هست، رشد نسبت به «مصوب» عدد بزرگ‌تری از رشد خالص می‌دهد. هر دو را بنویس و مبنا را مشخص کن. همین‌طور ردیفی که نسبتش با بقیهٔ ردیف‌ها ناهمخوان است (outlier) را نام ببر و بگو «مبنای نرخ رشد نباشد».
+**Do not report a growth rate against the document's own declared base alone.** With both "approved last year" and "supplement" columns present, growth over "approved" overstates net growth — give both and name the base. Also name any row whose ratio is an outlier and say it is not a growth-rate benchmark.
+
+**هر عدد در `wiki/` باید ارجاع داشته باشد** (فایل + صفحه). بدون ارجاع، عدد ننویس.
    **Every number in `wiki/` must have a citation** (file + page). No citation = no number.
 4. **Extend, don't create** — قبل از ساخت صفحه جدید، جستجو کن صفحه‌ای هست یا نه.
    **Extend, don't create** — search before making a new page.
@@ -70,6 +83,15 @@ The last line must be `VERIFY: PASS`. If it is not, the install failed — do no
    **Proposing ≠ deciding.** A unilateral proposal is not implicit approval. Never write "I won't ask, the fit is obvious" — ask, or state "default: X, object if wrong" and wait.
 7ب. **دستور «آرشیو کن» پاسخ به سؤال مجموعه نیست.** اگر مجموعه‌ای را پیشنهاد دادی و کاربر جواب ندادی، و بعد گفت «اینو آرشیو کن» — این یعنی «این کار را انجام بده»، نه «و آن سؤال را هم با پیش‌فرض خودت جواب بده». **قبل از کپی، دوباره و به‌تنهایی بپرس: «کدام مجموعه؟»** حتی اگر پیشنهاد قبلی‌ات واضح بود، حتی اگر فایل تکراری همان مجموعه به نظر می‌رسید. پیشنهاد بی‌جواب ≠ تأیید.
    **"Archive it" is not an answer to the collection question.** If you proposed a collection, got no answer, and the user then says "archive this" — that means "do it", not "and answer my earlier question with your own default". **Ask again, on its own, before copying: which collection?** Even if your earlier proposal looked obvious, even if the file seemed to belong to the same collection. An unanswered proposal is not approval.
+
+7ج. **فایل اصلاح‌شده/نسخهٔ دوم را با نام تازه بگیر، نه با بازنویسی.** کاربر وقتی فایل خودش خطا دارد می‌پرسد «ویرایش کنم و دوباره بفرستم؟» — جواب بله است، ولی مسیر درست: نسخهٔ جدید با نام تازه (`...-v2.xlsx`) کپی شود، نسخهٔ قبلی در `raw/` بماند، و صفحهٔ ویکی **بازنویسی** شود تا ارقام فقط از نسخهٔ جدید بیایند. ایندکس: `doclib.py add` نسخهٔ جدید → `doclib.py rm <id-v1>` → صفحه را بازنویسی کن. `rm` فقط ردیف را حذف می‌کند و فایل خام می‌ماند، پس صفحهٔ ویکی باید صریح بنویسد «نسخهٔ ۱ جایگزین شد، مبنای هیچ عددی نیست» — وگرنه جستجوی آینده هر دو نسخه را برمی‌گرداند و ارقام قدیمی برمی‌گردند.
+   **Take a corrected/re-issued file under a new name, never by overwriting.** When the user's own file is wrong and they ask "shall I edit it and resend?" — yes, but the path is: copy the new version under a new name (`...-v2.xlsx`), leave the old one in `raw/`, and **rewrite** the wiki page so every figure comes from the new version only. Indexing: `doclib.py add` the new file → `doclib.py rm <v1-id>` → rewrite the page. `rm` deletes only the index row; the raw file survives, so the wiki page must say plainly "version 1 superseded, basis of no figure" — otherwise a later search returns both versions and the stale numbers come back.
+
+7د. **قبل از ادعای «اصلاح شد»، فایل نو را با فایل قدیمی diff کن.** نسخهٔ دوم ممکن است فقط بخشی از خطاها را رفع کرده باشد. دو کارِ لازم: (۱) **دیف سلول‌به‌سلول** (`data_only=True` روی هر دو، `A1:AE17`) تا ببینی واقعاً چه چیزی عوض شده و چه چیزی دست‌نخورده مانده؛ (۲) **همان بررسی‌های حسابی** را روی نسخهٔ نو تکرار کن (`B17`=C+D+E، جمع ستون‌ها، `3×AD17` vs `B17`). دیف کوچک و متمرکز نشانهٔ اصلاح هدفمند است؛ دیف بزرگ یعنی فایل ناقص ارسال شده است.
+   **Before claiming "it is fixed", diff the new file against the old one.** Version 2 may have repaired only some of the errors. Two required actions: (1) a **cell-by-cell diff** (`data_only=True` on both, `A1:AE17`) so you see what actually changed and what did not; (2) re-run the **same arithmetic checks** on the new version (`B17`=C+D+E, column totals, `3×AD17` vs `B17`). A small, concentrated diff signals a targeted fix; a large one means an incomplete or re-authored file.
+
+7ه. **جمع‌های سند را فقط از ستون‌های تک‌سلولی تکرار کن.** وقتی ستون جمع کل خراب است، جمع واقعی را از `S17`/`T17` (مسافر) یا مجموع ردیف‌های `B5:B16` بگیر — نه از `Y17`/`AC17` که خودشان مشتق همان جمع بودند. دو عدد یارانه که در سند با هم می‌خوانند می‌توانند هر دو از یک ردیف جمع کل غلط آمده باشند.
+   **Rebuild document totals only from single-cell columns.** When the grand-total row is corrupt, take the real total from `S17`/`T17` (passenger counts) or from summing `B5:B16` — not from `Y17`/`AC17`, which were themselves derived from that bad row. Two subsidy figures that agree with each other can both be sitting on the same wrong total.
 
 8. **گزارش «انجام شد» فقط با شاهد واقعی.** قبل از گفتن «ویکی ساخته شد / فایل ایندکس شد / lint پاس شد» یا برعکس «ساخته نشده»، همان لحظه وضعیت دیسک را چک کن (فهرست پوشه با `search_files`، جستجوی متن در `index.md`، خروجی `lint`). تست موفق یک مرحله (استخراج PDF یا `add`) به معنی ساخته شدن کل صفحه ویکی نیست.
    **Report "done" only with fresh evidence.** Check the disk (`ls`, `grep` in `index.md`, `lint` output) immediately before claiming a page/file exists — or that it is missing. A passing extraction step is not a built wiki page.
@@ -110,13 +132,18 @@ Goal: zero heavy-mixed lines outside tables and code blocks. Doubling file size 
 | راه‌اندازی آرشیو جدید | `references/bootstrap.md` | ساخت آرشیو برای کاربر جدید |
 | دامنهٔ مجموعه‌ها (In/Out scope) | `references/collection-scope.md` | قبل از پیشنهاد مجموعه به کاربر |
 | جریان کامل ingest + پیت‌فال‌ها | `references/ingest-procedures.md` | شروع هر ingest |
+| Live vs GitHub wiki: read-only sync audit | `references/live-vs-remote-sync.md` |
+| Github setup + sync (token, clone target, push cycle) | `references/readme-and-docs.md` |
 | قرارداد صفحهٔ ویکی + نمونهٔ کامل | `references/wiki-page-contract.md` | قبل از نوشتن صفحهٔ `sources/` |
 | منبع در حال مطالعه (User-Reading) | `references/living-source.md` | کاربر گفت «کتاب X را شروع کردم» |
 | تصمیم مسیر جستجو (نقطه‌ای vs تحلیلی) | `references/dual-path-query.md` | قبل از پاسخ به سؤال — شامل سه چک حساب قبل از تفسیر «روند» (جمع ستون‌ها vs جمع اعلامی، یکسانی قاعدهٔ محاسبه بین سال‌ها، تعداد نقاط) و ساخت نمودار فارسی با matplotlib: **رشتهٔ خام بده، reshaper/bidi نصب نکن**، سنجش جهت با همبستگی تصویر |
 | نرمال‌سازی فارسی + FTS5 | `references/persian-normalization.md` | خطای فولدینگ یا ارقام فارسی در جستجو |
 | Lint ساختاری + محتوایی | `references/wiki-lint.md` | قبل از گزارش به کاربر |
 | بسته‌بندی آرشیو به‌عنوان قالب قابل انتقال | `references/portability-design.md` | کاربر پرسید «agent کسی دیگر هم بتواند همین سیستم را بسازد؟» یا طراحی repo تازه — شامل تولید `template/SKILL.md`، پیت‌فال `locales`، واگرایی مستندات دست‌نویس، و سنجش دوزبانگی با `diff` |
+| بررسی «اسکیل/آرشیو زنده با گیت‌هاب Wiki سینک است؟» | `references/live-vs-remote-sync.md` | کاربر فقط پرسید سینک‌اند یا نه و گفت تغییر نده — clone و push ممنوع، مقایسهٔ hash از طریق API، نقشهٔ نام‌های ناهمسان (Skills-And-Automation ↔ SKILL.md، Ingest-Workflow ↔ ingest-procedures)، گزارش در چهار سبد |
+| فایل اصلاح‌شده (نسخهٔ ۲) از طرف کاربر | بخش «قواعد سخت» ۷ج / ۷د / ۷ه | فایل قدیمی خطا داشت و کاربر نسخهٔ اصلاح‌شده فرستاد — دیف سلولی + بازبررسی حساب، جایگزینی با نام تازه |
 | نوشتن/بازنویسی README و مستندات ریپو | `references/readme-and-docs.md` | کاربر گفت «README خیلی خلاصه است» یا به README ریپوی دیگری ارجاع داد — شامل ساختار یازده‌بخشی، شمارش هر عدد از دیسک، `curl` روی هر لینک، و ادعاهایی که نباید بی‌چک نقل شوند (مجوز، تعداد صفحه، تعداد دستور) |
+| قالب بخش `## تناقض‌های داخلی` در صفحهٔ منبع | `references/wiki-lint.md` | صفحه‌ای رفتار عددی مشکوک دارد (جمع نمی‌خواند، قاعدهٔ ستون پراکنده است) — قالب سه‌بخشی و قاعدهٔ «هر دو عدد + اختلاف دقیق» |
 
 ## جریان ingest / Ingest Flow
 
@@ -132,7 +159,11 @@ Goal: zero heavy-mixed lines outside tables and code blocks. Doubling file size 
    ```bash
    python3 /opt/data/documents/doclib.py add <path> -c <collection>
    ```
-   Index it
+   **نام فایل مقصد را انگلیسی و توصیفی بگذار، نه نام اصلی را کپی کن** — نام فارسی و طولانی در `raw/` و در مسیر لینک‌های ویکی بد می‌نشیند. الگو: `passenger-stats-1393-1404.xlsx`.
+   **Name the destination file in short descriptive English instead of copying the original name** — a long Persian filename reads badly in `raw/` and inside wiki link paths.
+
+   **بعد از افزودن هر جدول یا عدد در صفحهٔ ویکی، سری را در پایتون جمع بزن و با عددی که نوشتی مقایسه کن — قبل از اینکه بگویی «آرشیو شد».** یک بار جمع دوازده‌سالهٔ یک ستون در خلاصه غلط نوشته شد و فقط با بازحساب پیدا شد. عدد خلاصه‌ای که در جدول صفحه هم هست، از همان جدول با کد جمع زده می‌شود، نه از حافظه.
+   **After writing any total or key figure into a wiki page, sum the series in Python and compare it with the number you wrote — before reporting "archived".** A twelve-year column total was written wrong in the summary once and was only caught by recomputing. Any summary figure that also exists in the page table comes from that table via code, never from memory.
 4. تأیید جستجو + خواندن تکه‌ای که ارجاع می‌دهی: `search "<کلیدواژه>"` بعد `show <file_id>`
    Confirm search + read the chunk you will cite: `search` then `show`
 5. صفحه ویکی بساز در `wiki/sources/<short-english-name>.md` — با قرارداد کامل (پایین)
@@ -141,6 +172,10 @@ Goal: zero heavy-mixed lines outside tables and code blocks. Doubling file size 
    **`doclib.py add` the wiki page too** — or wiki invisible to search
 7. به صفحه جدید در `wiki/index.md` لینک بده — وگرنه lint آن را یتیم می‌بیند
    Link in `wiki/index.md` — or lint marks it orphan
+8. به `wiki/log.md` یک ورودی append کن: منبع، نوع، بازه، جمع‌ها، نتیجهٔ سه بررسی، نکات تحلیل و شمارهٔ id هر دو ردیف ایندکس. `log.md` تنها جایی است که «چه چیزی کِی و چرا اضافه شد» می‌ماند — بدون آن جلسهٔ بعد فقط فایل‌ها را می‌بیند، نه تصمیم‌ها را.
+   Append an entry to `wiki/log.md` — source, type, period, totals, the three checks, analysis notes, and the `id` of both indexed rows. It is the only record of what was added when and why.
+9. `lint` را اجرا کن و خروجی‌اش را به‌عنوان شاهد گزارش بده
+   Run `lint` and report its output as evidence
 8. `wiki/log.md` را آپدیت کن
    Update `wiki/log.md`
 9. `python3 /opt/data/documents/doclib.py lint -c <collection>` بزن و ایرادها را درست کن
@@ -347,6 +382,18 @@ Analytical query never goes direct to SQLite. **State which path you used.**
 **قبل از تفسیر «روند»، حساب سند را چک کن.** جمع ستون‌ها باید با جمع کل اعلامی بخواند؛ اگر نمی‌خواند، اختلاف را بنویس و رشد درصدی را روی عدد مشکوک نساز. و اگر آرشیو فقط دو سال دارد، «مقایسه» است نه «روند» — همان را بگو. جزئیات و ساخت نمودار فارسی در `references/dual-path-query.md`.
 **Check the document's arithmetic before interpreting a "trend".** Column totals must match the stated grand total; if they do not, state the gap and do not build a growth percentage on the suspect figure. And with only two years in the archive it is a comparison, not a trend — say so. Detail and Persian chart recipe in `references/dual-path-query.md`.
 
+**پالت نمودار: پس‌زمینهٔ خیلی روشن + رنگ میلهٔ نزدیک به سفید = نمودار «خالی».** رنگ‌های `#FAFBFC`/`#C3DDDE` روی هم کنتراست ندارند و پیکسل‌ها به سفید گرد می‌شوند؛ کاربر «داده نداره» می‌بیند. پس‌زمینهٔ `#FFFFFF` بردار و مقیاس رنگ را روی شدت داده بگذار (کم‌رنگ برای سال کم، پررنگ برای پرترافیک) با حداقل سه پلهٔ متفاوت؛ فقط قله و کمینه را با یک لهجهٔ گرم (کهربایی/مسی) جدا کن.
+**Chart palette: a near-white background plus near-white bar colours = an "empty" chart.** `#FAFBFC`/`#C3DDDE` do not contrast and the pixels round to white; the user reads it as "no data". Use a `#FFFFFF` background, map the colour scale to data intensity (pale for a small year, deep for the busiest) with at least three distinct steps, and separate only the peak and the trough with one warm accent.
+
+**بعد از ساخت نمودار سه سنجهٔ پیکسلی بگیر، نه یک نگاه.** «میله‌ها هست؟» با چشم جواب داده نمی‌شود. (۱) ارتفاع هر میله: از `bar.get_window_extent()` ردیف پیکسلی هر باند را بگیر (محور y تصویر برعکس است: `H - bb.y1` تا `H - bb.y0`)؛ هر باند باید ارتفاع >۰ داشته و ترتیب ارتفاع‌ها با ترتیب داده یکی باشد. (۲) پوشش رنگ: ستون مرکزی هر باند باید >۹۰٪ پیکسل رنگی باشد، وگرنه آن میله رندر نشده. (۳) مرز: هیچ برچسبی بیرون بوم و هیچ برچسبی داخل نوار پانویس نباشد.
+**After building a chart take three pixel measurements, not one glance.** "Are the bars there?" cannot be answered by eye. (1) Per-bar height: derive each band's pixel rows from `bar.get_window_extent()` (image y is inverted: `H - bb.y1` to `H - bb.y0`); every band needs height >0 and the height order must match the data order. (2) Colour coverage: each band's centre column must be >90% coloured pixels, or that bar did not render. (3) Bounds: no label outside the canvas and none inside the footer strip.
+
+**میله‌ای که ارتفاعش ۱–۳ پیکسل شد نشانگر جدا بگیرد، مقیاس عوض نشود.** یک مقدار کوچک در برابر قلهٔ بزرگ روی محور خطی همیشه خط مویی است؛ تغییر مقیاس یا بریدن محور داده را دروغ نشان می‌دهد. همان را در پاسخ بگو.
+**A bar that lands at 1–3 px gets its own marker; do not change the scale.** A tiny value against a large peak is always a hairline on a linear axis; rescaling or truncating the axis misrepresents the data. Say so in the reply.
+
+**همپوشانی را با `get_window_extent` بسنج، ولی باکس `Annotation` را با `matplotlib.text.Text.get_window_extent(obj, renderer=r)` بگیر.** روی بعضی بیلدهای matplotlib فراخوانی مستقیم `Annotation.get_window_extent` باکس `(0,0,1,1)` می‌دهد؛ سپس هر `annotate` با بقیه «همپوشان» گزارش می‌شود، آدیت همیشه قرمز است و تصویر سالم. هر برچسب را با همهٔ میله‌ها جز میلهٔ خودش بسنج و `fig.text` (عنوان/زیرعنوان) را هم در همان آدیت بیاور. باکس یکسان `y0=0,y1=1` که در چند برچسب تکرار شود یعنی سنجه خراب است، نه همپوشانی واقعی.
+**Measure overlap with `get_window_extent`, but read the `Annotation` box via `matplotlib.text.Text.get_window_extent(obj, renderer=r)`.** On some matplotlib builds calling `Annotation.get_window_extent` directly returns the `(0,0,1,1)` box; every `annotate` then "overlaps" the others, the audit is permanently red, and the image is fine. Check each label against every bar except its own, and include `fig.text` titles/subtitles in the audit. An identical `y0=0,y1=1` box repeated across labels means a broken measure, not a real overlap.
+
 **در نمودار matplotlib رشتهٔ فارسی خام بده — `arabic-reshaper` و `python-bidi` نصب نکن.** matplotlib خودش با `raqm` می‌چیند؛ آن دو پکیج متن را دو بار پردازش می‌کنند و نتیجه **آینه** می‌شود. نشانه: حروف چسبیده ولی کلمه برعکس. سنجش جهت با مقایسهٔ همبستگی تصویر در برابر نسخهٔ آینه‌شده، نه با چشم — دستور در `references/dual-path-query.md`.
 **Feed matplotlib the raw Persian string — do not install `arabic-reshaper` or `python-bidi`.** matplotlib shapes via `raqm` itself; those two packages process the text twice and the result comes out **mirrored**. Tell-tale: letters joined but the word reads backwards. Verify direction by comparing image correlation against the mirrored version, never by eye — recipe in `references/dual-path-query.md`.
 
@@ -398,6 +445,9 @@ grep -rn "Hybrid_SQLite-Karpathy" /opt/data/skills/productivity/document-archive
 **وقتی کاربر دامنه را به «فقط محتوا» محدود کرد، همان را بده و صریح بگو چه تضمینی از دست می‌رود.** گزینهٔ حداقلی (هم‌تراز کردن محتوا) را اجرا کن، اسکریپت نگهبان/CI را نساز، و در پایان یک خط بنویس که بدون بررسی مکانیکی این واگرایی می‌تواند برگردد. سکوت دربارهٔ ریسک یعنی کاربر فکر می‌کند تضمین دارد.
 **When the user scopes it to "content only", deliver that and say plainly what guarantee is lost.** Run the minimal alignment, skip the guard script/CI, and close with one line noting the drift can return without a mechanical check. Silence about the risk reads as a guarantee.
 
+**وقتی چیزی را از یک کپی حذف می‌کنی، استثنا را همان جلسه در هر دو نسخه بنویس — وگرنه گذر بعدی آن را برمی‌گرداند.** حذف عمدی بدون ثبت، از واگرایی تصادفی قابل تشخیص نیست؛ هر دو «ناهمگام» دیده می‌شوند. جملهٔ استثنا باید بگوید چه چیزی، چرا، و «حذفش نکن» — چون خوانندهٔ بعدی (یا خودت) با نیت خوب برمی‌گرداندش.
+**When you drop something from one copy, write the exception into BOTH copies in the same session — or the next pass reinstates it.** A deliberate omission that is not recorded is indistinguishable from accidental drift; both read as "out of sync". The note must say what, why, and "do not delete this" — otherwise the next reader (or you) restores it with good intentions.
+
 **نسخهٔ قابل حمل را با اسکریپت از فایل زنده تولید کن، نه با بازنویسی دستی** — دست‌نویسی ۴۶۵ خط، قواعد سخت را بی‌صدا تغییر می‌دهد. تبدیل مکانیکی: مسیر → `$DOCLIB_ROOT`، کلید → `$GROQ_API_KEY`. دستور کامل در `references/portability-design.md`.
 **Generate the portable version from the live file with a script, never by hand** — hand-writing 465 lines silently alters the hard rules. Mechanical transform: paths → `$DOCLIB_ROOT`, key → `$GROQ_API_KEY`. Full recipe in `references/portability-design.md`.
 
@@ -420,6 +470,30 @@ diff /tmp/tpl /tmp/live && echo "ingest blocks identical"
 
 **همگام‌سازی را در سطح بلوک انجام بده، نه فایل کامل.** استخراج بلوک از منبع، جایگزینی همان بلوک در مقصد، و حفظ تفاوت‌های محلی (مسیر، کلید) — کم‌ریسک‌تر از بازنویسی کل فایل است و بقیهٔ بخش‌ها را دست‌نخورده می‌گذارد.
 **Sync at block level, not whole-file.** Extract the block from the source, replace the same block in the destination, preserve local differences (path, key) — lower risk than rewriting the file and it leaves every other section untouched.
+
+**مرز بلوک را با پارسر آگاه‌به‌fence پیدا کن، نه با regex روی `^#`.** علامت `^#{1,3} ` داخل بلوک کد هم هست (کامنت bash مثل `# و شمارش قاعده‌ها`، یا عنوان مارک‌داون داخل نمونهٔ کد). اگر با regex ببری، بلوک را وسط کد می‌شکنی و fence باز می‌ماند — نتیجه: بقیهٔ فایل تا انتها داخل بلوک کد رندر می‌شود و هر تیتر بعدی ناپدید می‌شود. سنجهٔ فوری: تعداد ` ``` ` باید زوج بماند.
+**Find block boundaries with a fence-aware parser, not a regex over `^#`.** Heading-shaped lines live inside code blocks (bash comments like `# and count the rules`, or markdown headings in an example). Slice on regex and you cut mid-fence; the closing fence is lost, everything after it renders as code, and every later heading disappears. Immediate check: the ` ``` ` count must stay even.
+
+```python
+# مرزها را با آگاهی از fence بشمار / count boundaries fence-aware
+def split_blocks(text):
+    chunks, cur, in_fence = [], [], False
+    for line in text.split('\n'):
+        if line.strip().startswith('```'): in_fence = not in_fence
+        if not in_fence and re.match(r'^#{1,3} ', line):
+            if cur: chunks.append('\n'.join(cur))
+            cur = [line]
+        else:
+            cur.append(line)
+    if cur: chunks.append('\n'.join(cur))
+    return chunks
+```
+
+**بعد از هر همگام‌سازی، سه سنجه را با هم بگیر — تعداد تیتر، تعادل fence، و یکسانی بلوک قواعد سخت.** اگر تیترها برابر شدند ولی fence فرد بود، فایل شکسته است حتی وقتی diff تمیز به نظر می‌رسد. مقایسهٔ مجموعهٔ تیترهای دو نسخه بهترین تشخیص واگرایی است: تفاوت باید دقیقاً برابر استثناهای عمدی باشد، نه یکی بیشتر نه یکی کمتر.
+**After every sync, take three measurements together: heading count, fence parity, and hard-rules block equality.** Equal headings with an odd fence count means the file is broken even though the diff looks clean. Comparing the two heading SETS is the sharpest drift detector: the difference must be exactly the intentional exceptions — no more, no fewer.
+
+**`raw.githubusercontent.com` می‌تواند نسخهٔ کهنه را سرو کند؛ `git ls-remote` مرجع است.** بعد از push، اگر raw خطوط کمتری داد، push را خراب فرض نکن — `git ls-remote origin main` بزن و با `git rev-parse HEAD` مقایسه کن. برای دیدن محتوای واقعی یک کامیت از API استفاده کن: `curl -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/<owner>/<repo>/contents/<path>?ref=<sha>"`.
+**`raw.githubusercontent.com` may serve a stale edge; `git ls-remote` is authoritative.** After a push, if raw returns fewer lines, do not assume the push failed — run `git ls-remote origin main` and compare with `git rev-parse HEAD`. To read a commit's real content, go through the API: `curl -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/<owner>/<repo>/contents/<path>?ref=<sha>"`.
 
 ```python
 import pathlib
@@ -455,6 +529,9 @@ The `Hybrid_SQLiteFTS5-Karpathy_Wiki` repo is an installable template. Its `temp
 **قاعده / Rule:** هر تغییر در یک فایل زنده → همان جلسه در آینه‌اش هم اعمال شود، بعد commit و push.
 **Any change to a live file syncs to its mirror in the same session, then commit and push.**
 
+**آینهٔ `COLLECTION.md` را فراموش نکن.** `template/collections/<name>/COLLECTION.md` تنها فایلی است که `setup.py` از مجموعه کپی می‌کند؛ اگر قاعدهٔ اعتبارسنجی را فقط در آرشیو زنده نوشتی، هر نصب تازه بدونش می‌آید. صفحات `wiki/sources/` در ریپو آینه **نمی‌شوند** — آن‌ها داده‌اند، نه قالب؛ تغییری در آن‌ها هیچ کامیتی نمی‌خواهد.
+**Do not forget the `COLLECTION.md` mirror.** `template/collections/<name>/COLLECTION.md` is the only per-collection file `setup.py` copies; write a validation rule only in the live archive and every fresh install ships without it. `wiki/sources/` pages are **not** mirrored — they are data, not template, so editing one needs no commit.
+
 **قبل از ادعای «آینه همگام است»، diff کن — از حافظه یا commit message نگو:**
 **Before claiming the mirror is in sync, diff it — never report from memory or a commit message:**
 
@@ -477,6 +554,42 @@ done
 
 **Install sections live only in `template/`:** they carry `git clone` and `setup.py` — meaningless for an installed archive, essential for a new user. **Do not delete them.**
 **VitePress rules live only in the live copy:** the build errors and the `base` pitfall belong to `docs/` generation, not to archiving. **Do not copy them into `template/`.**
+
+### سه خطای بیلد VitePress که همیشه برمی‌گردند / Three VitePress build errors that always recur
+
+`npm run docs:build` قبل از push، و اگر شکست خورد این سه را به ترتیب چک کن — هر سه از محتوای markdown می‌آیند، نه از config:
+
+1. **`<collection>` / `<table>` / `<token>` بیرون از بک‌تیک** → VitePress آن را کامپوننت Vue می‌بیند: `Element is missing end tag`. هر `<...>` که تگ HTML نیست را به `&lt;...&gt;` تبدیل کن یا داخل بک‌تیک بگذار.
+2. **`**bold**` داخل بک-تیک** → پارس emphasis می‌شکند و صفحه ناقص رندر می‌شود. بولد را بیرون بک-تیک ببر.
+3. **لینک به فایل بیرون از `docs/`** → VitePress فقط محتوای `docs/` را سرو می‌کند، پس ۴۰۴ می‌دهد. لینک را به URL گیت‌هاب بده، یا فایل را داخل `docs/` کپی کن.
+
+1. **`<collection>` / `<table>` / `<token>` outside backticks** → parsed as a Vue component: `Element is missing end tag`. Escape to `&lt;...&gt;` or wrap in backticks.
+2. **`**bold**` inside inline code** → breaks emphasis parsing and truncates the rendered page. Move the bold outside the backticks.
+3. **Links to files outside `docs/`** → VitePress serves only `docs/`, so they 404. Point at a GitHub URL, or copy the file into `docs/`.
+
+**بعد از بیلد موفق، `docs/.vitepress/dist/` را چک کن** که صفحات واقعاً ساخته شده‌اند — بیلد سبز با خروجی ناقص ممکن است.
+**After a green build, check `docs/.vitepress/dist/`** that the pages actually exist — a green build with incomplete output is possible.
+
+### پیت‌فال انتشار: `base` غایب در GitHub Pages / Deploy pitfall: missing `base`
+
+بیلد سبز می‌شود، HTML بار می‌آید، ولی **هیچ CSS و هیچ لینک داخلی کار نمی‌کند**. GitHub Pages ریپوی پروژه را از زیرمسیر `/<repo>/` سرو می‌کند؛ بدون `base`، VitePress همه‌چیز را از ریشهٔ دامنه می‌سازد و همه ۴۰۴ می‌دهد. این خطای **بیلد** نیست، خطای **انتشار** است — پس هیچ‌کدام از سه مورد بالا نمی‌گیردش.
+The build is green, the HTML loads, but **no CSS and no internal link works**. GitHub Pages serves a project repo from `/<repo>/`; without `base`, VitePress emits everything from the domain root and it all 404s. This is a **deploy** error, not a build error, so none of the three above catches it.
+
+```js
+// docs/.vitepress/config.mts — must match the repo name exactly
+const base = '/<repo-name>/'
+export default defineConfig({ base, cleanUrls: true })
+```
+
+**تشخیص در ۱۰ ثانیه:** یک دارایی از HTML زنده بگیر و کد وضعیتش را ببین. اگر `/assets/...` بدون پیشوند ریپو بود، همین است.
+**Ten-second diagnosis:** pull one asset URL out of the live HTML and check its status. If it is `/assets/...` with no repo prefix, this is it.
+
+```bash
+curl -s https://<user>.github.io/<repo>/ | grep -o '/<repo>/assets/[^"]*' | head -1   # خالی = base غایب
+```
+
+**بعد از اصلاح، تا دیپلوی واقعی صبر کن** — ۳۰ تا ۹۰ ثانیه طول می‌کشد و تا آن موقع همان HTML قدیمی سرو می‌شود. حلقهٔ تأیید: هر ۲۰ ثانیه HTML زنده را بگیر و دنبال پیشوند ریپو بگرد؛ بعد کد وضعیت ۸ تا ۱۰ صفحهٔ داخلی + یک دارایی را چک کن. `200` روی صفحهٔ اصلی کافی نیست — صفحهٔ خالی هم `200` می‌دهد.
+**After the fix, wait for the real deploy** — 30–90 seconds, during which the old HTML is still served. Verify in a loop: poll the live HTML for the repo prefix, then check status codes for 8–10 internal pages plus one asset. A `200` on the root is not enough — a blank page also returns `200`.
 
 ### بازبینی یکپارچگی جریان ingest در کل ریپو / Auditing ingest-flow consistency
 
@@ -607,17 +720,6 @@ Reporting "the page is deleted" without these three checks is an unsupported cla
 
 `src/setup.py` فقط `DOCLIB_ROOT` را در محیط ست می‌کند و **هیچ متنی را بازنویسی نمی‌کند**. `template/SCHEMA.md` هفده ارجاع literal به `/opt/data/documents` دارد، پس در نصب تازهٔ `--root ~/archive` هم همان مسیرها می‌مانند و هر دستور کپی‌شده به مسیر اشتباه می‌رود. `template/SKILL.md` درست از `$DOCLIB_ROOT` استفاده می‌کند — `SCHEMA.md` نه. قبل از تحویل قالب به کسی دیگر، این را با `grep -c "/opt/data/documents"` در آرشیو نصب‌شده چک کن.
 `src/setup.py` sets `DOCLIB_ROOT` in the environment and rewrites no text. `template/SCHEMA.md` carries seventeen literal `/opt/data/documents` paths, so a fresh `--root ~/archive` install keeps them and every copied command points at the wrong place. `template/SKILL.md` uses `$DOCLIB_ROOT` correctly; `SCHEMA.md` does not. Verify with `grep -c "/opt/data/documents"` on the installed archive before handing the template to anyone.
-
-### این آرشیو از کجا آمده / Where this archive came from
-
-این سیستم از یک قالب قابل نصب ساخته می‌شود: `https://github.com/net-packet/Hybrid_SQLiteFTS5-Karpathy_Wiki`
-This system is installed from an installable template: `https://github.com/net-packet/Hybrid_SQLiteFTS5-Karpathy_Wiki`
-
-اگر آرشیو از قبل نصب شده، به آن ریپو نیاز نداری — `doclib.py` و `references/` کنار خود آرشیو هستند.
-If the archive is already installed, you do not need that repo — `doclib.py` and `references/` sit beside the archive.
-
-**مرجع کامل طراحی و پیت‌فال‌های بسته‌بندی:** `references/portability-design.md`
-**Full design rationale and packaging pitfalls:** `references/portability-design.md`
 
 ## قرارداد صفحه ویکی / Wiki Page Contract
 

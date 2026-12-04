@@ -8,24 +8,28 @@
 
 Complete ingest flow (9 steps)
 
-> مرجع رسمی این جریان `wiki/layer3/Ingest-Workflow.md` است. این جدول خلاصهٔ آن است.
-> The canonical version of this flow is `wiki/layer3/Ingest-Workflow.md`. This table is a summary of it.
+> مرجع رسمی همین جریان در ریپوی قالب `wiki/layer3/Ingest-Workflow.md` است. این جدول خلاصهٔ آن است؛ در اختلاف، آن صفحه برنده است.
+> The canonical version of this flow is `wiki/layer3/Ingest-Workflow.md` in the template repo. This table summarises it; on conflict that page wins.
 
 | # | اقدام / Action | دستور / Command |
 |---|---|---|
 | 1 | تشخیص موضوع / Identify topic | — |
 | 2 | پیشنهاد + تأیید مجموعه / Propose + confirm collection | — |
-| 3 | کپی به پوشهٔ درست `raw/` / Copy to correct `raw/` folder | `cp <file> $DOCLIB_ROOT/collections/<coll>/raw/<type>/` |
-| 4 | ایندکس فایل خام / Index raw file | `python3 $DOCLIB_ROOT/doclib.py add <path> -c <coll>` |
+| 3 | کپی به پوشهٔ درست `raw/` / Copy to correct `raw/` folder | `cp <file> /opt/data/documents/collections/<coll>/raw/<type>/` |
+| 4 | ایندکس فایل خام / Index raw file | `python3 /opt/data/documents/doclib.py add <path> -c <coll>` |
 | 5 | تأیید جستجو + خواندن تکه / Confirm search + read the chunk | `search "<کلیدواژه>"` سپس `show <file_id>` |
 | 6 | ساخت صفحهٔ ویکی / Create wiki page | `wiki/sources/<short-english-name>.md` |
 | 7 | ایندکس صفحهٔ ویکی / Index wiki page | `doclib.py add <wiki-page-path> -c <coll>` — **حیاتی** |
 | 8 | لینک در `index.md` + `log.md` / Link in `index.md` + `log.md` | به صفحهٔ جدید لینک بده، وگرنه **یتیم** می‌شود |
 | 9 | اجرای `lint` / Run `lint` | `doclib.py lint -c <coll>` — **صفر خطا** |
 
-**مرحلهٔ ۷ را فراموش نکن:** صفحه روی دیسک هست و تمام‌شده به نظر می‌رسد، ولی تا ایندکس نشود `search` پیدایش نمی‌کند. `lint` هم هشدار نمی‌دهد — ساختار را چک می‌کند، نه قابل‌جستجو بودن را.
+**مرحلهٔ ۷ تنها مرحله‌ای است که فراموش می‌شود.** صفحه روی دیسک هست و تمام‌شده به نظر می‌رسد، ولی تا ایندکس نشود `search` پیدایش نمی‌کند. `lint` هم هشدار نمی‌دهد — ساختار را چک می‌کند، نه قابل‌جستجو بودن را.
 
-**Do not skip step 7:** the page exists on disk and looks finished, but until it is indexed `search` cannot find it. `lint` will not warn you — it checks structure, not searchability.
+**Step 7 is the only one that gets forgotten.** The page exists on disk and looks finished, but until it is indexed `search` cannot find it. `lint` does not warn — it checks structure, not searchability.
+
+**ترتیب ۴ و ۵ اهمیت ندارد.** `lint` هیچ مفهومی از ترتیب ندارد؛ هر دو ترتیب در آرشیو تازه تست شد و هر دو صفر ایراد داد. ادعای قبلی («برعکس شود lint می‌بیند») با تست رد شد — باگ واقعی فقط **جا افتادن** ایندکس صفحهٔ ویکی است، نه ترتیبش.
+
+Steps 4 and 5 have **no required order**. `lint` has no notion of sequence; both orders were run on a fresh archive and both returned zero issues. The previous claim ("reversed order makes lint report it") was disproved by test. The real bug is **omitting** the wiki-page index, not the order.
 
 ## پیش‌نیاز قبل از مرحله ۱
 
@@ -145,7 +149,7 @@ Real bugs already fixed (do not regress)
 
 | # | باگ / Bug |
 |---|---|
-| 1 | صفحهٔ ویکی ایندکس نشده → مرحلهٔ ۵ الزامی / Wiki page not indexed → step 5 is mandatory |
+| 1 | صفحهٔ ویکی ایندکس نشده → مرحلهٔ ۷ الزامی / Wiki page not indexed → step 7 is mandatory |
 | 2 | ارقام فارسی در ویکی جستجو نمی‌شوند → هر دو صورت را بنویس `۱۰ (10)` / Persian digits unsearchable → write both forms `۱۰ (10)` |
 | 3 | DOCX خراب → `_docx_raw_xml()` / Corrupt DOCX → `_docx_raw_xml()` |
 | 4 | Groq 403 بدون UA → `-A "Mozilla/5.0..."` الزامی / Groq 403 without UA → `-A` required |
