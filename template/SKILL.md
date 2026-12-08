@@ -39,8 +39,8 @@ cat /opt/data/documents/SCHEMA.md
 
 1. **هرگز محتوای `raw/` را تغییر نده.** منبع حقیقت است.
    **Never modify `raw/` content.** It is the source of truth.
-   > تنها استثنا: `raw/files/User-Reading-*.md` — فایل **فقط append + اصلاح علامت‌دار** است (بخش «منبع در حال مطالعه» را ببین).
-   > Only exception: `raw/files/User-Reading-*.md` — **append-only + marked corrections** (see "Living Source" section).
+   > تنها استثناها: `raw/files/User-Reading-*.md` و `raw/files/User-Note-*.md` — این فایل‌ها **فقط append + اصلاح علامت‌دار** هستند (بخش‌های «منبع در حال مطالعه» و «یادداشت شخصی» را ببین).
+   > Only exceptions: `raw/files/User-Reading-*.md` and `raw/files/User-Note-*.md` — **append-only + marked corrections** (see "Living Source" and "Personal Note" sections).
    > فایل اصلاح‌شدهٔ کاربر (`-v2`) استثنا نیست: با **نام تازه** کپی می‌شود و نسخهٔ قدیمی هم می‌ماند (قاعدهٔ ۷ج).
    > A user-corrected file (`-v2`) is **not** an exception: it is copied under a **new name** and the old one stays (rule 7c).
 1ب. **ابزار یا کتابخانه‌ای را که کار می‌کرد، با فرض «خراب است» عوض نکن.** وقتی فونت یا کتابخانه‌ای قبلاً خروجی درست داده، اولین فرض این است که **لایهٔ خودت** خراب است — نه آن. یک جلسه کامل صرف تعویض فونت شد که علت واقعی دو بار اعمال bidi بود؛ راهنمای مرجع هم با همان فرض غلط بازنویسی شد. تسلسل: علائم را از داده بگیر، از نزدیک‌ترین لایه شروع کن، و تنها وقتی داده ثابت کرد بیرونی خراب است به آن برو.
@@ -50,6 +50,13 @@ cat /opt/data/documents/SCHEMA.md
 
 2. **هیچ فایلی بدون تأیید کاربر اضافه نمی‌شود.** اول موضوع را تشخیص بده، مجموعه را پیشنهاد بده، تأیید بگیر.
    **No file added without user confirmation.** Detect topic, propose collection, get approval.
+2ب. **جمله‌ای که منبعش خود کاربر است، «ingest منبع» نیست — شکل را پیشنهاد بده، حدس نزن.** وقتی کاربر می‌گوید «این جمله/این یادداشت را آرشیو کن» و منبعش سند نیست بلکه خودش است، سه شکل ممکن وجود دارد؛ شکل پیشنهادی خودت را **اول** با یک خط دلیل بگو و **تأیید بگیر** — فایل نساز:
+   (الف) **منبع زنده** `raw/files/User-Reading-<slug>.md` + صفحهٔ ویکی — وقتی انتظار می‌رود نقل‌قول‌های بیشتری به همین موضوع اضافه شود (append-only).
+   (ب) **صفحهٔ مفهوم** `wiki/concepts/<slug>.md` — فقط وقتی همان اصل در چند منبع تکرار می‌شود (قاعدهٔ ۴ ویکی حداقلی). برای یک جملهٔ یگانه پیشنهاد نده.
+   (ج) **یادداشت کوتاه** `wiki/sources/<slug>.md` با منبع = «یادداشت کاربر، <تاریخ>» — برای جملهٔ یگانه بدون انتظار رشد.
+   **هرگز فیلدهای الزامی `User-Reading` (عنوان، نویسنده، زبان) را برای جملهٔ شخصی کاربر حدس نزن** — یا صریح بگو frontmatter با «یادداشت شخصی» پر می‌شود، یا بپرس.
+   **تأیید انتخاب شکل ≠ تأیید پیش‌نمایش.** وقتی چند شکل را با حرف می‌شماری (الف/ب/ج) و کاربر فقط حرف را می‌زند، او **دسته‌بندی** را تأیید کرده، نه محتوای فایل را. مرحلهٔ بعد این نیست که بسازی؛ این است که فیلدهای الزامی همان شکل را بپرسی و جدول پیش‌نمایش را نشان بدهی. اگر بعد از «الف» مستقیم `ur-new` بزنی، عنوان/نویسندهٔ حدسی در frontmatter **قفل** می‌شود (تغییر فیلد موجود ممنوع، قاعدهٔ living-source) و راه برگشت فقط حذف کامل و ساخت دوباره است — دوباره‌کاری که پیت‌فال حذف را هم به دنبال دارد.
+   **A sentence whose source is the user is not source-ingest — ask the source first, then propose, don't guess.** Run the **Source Gate** first (see "منبع‌سنجی پیش از آرشیو"): ask **one** question — «منبع این جمله چیست؟». Never ask whether the source already exists; that is yours to detect with `ur-list`/`note-list`/`search`. When the user answers «یادداشت خودم» → `user-note` path (`references/user-note.md`), one notebook per collection. When the answer is a book → living-source. State **your** collection recommendation with one line of reasoning and **get approval** — create no file. **Never guess required fields** (title/author/language) for a personal sentence — either state plainly that frontmatter gets "personal note"/`user-note`, or ask.
 3. **سه بررسی حساب که واقعاً در فایل‌های اکسل پیدا می‌شوند / Three checks that actually fire on spreadsheets:**
 
 1. **جمع اعلامی vs اجزا:** `B17` باید برابر `C17+D17+E17` باشد. اگر فرمول `=SUM(...)` است، راستا و بازهٔ آن را بخوان — `=SUM(C7:C16)` که ردیف ۵ (سال جاری) را جا می‌گذارد، جمع را بی‌سروصدا کم می‌کند.
@@ -127,7 +134,10 @@ Goal: zero heavy-mixed lines outside tables and code blocks. Doubling file size 
 
 `SKILL.md` منبع نهایی است. مراجع فقط دانش تکمیلی دارند. **در تناقض، `SKILL.md` برنده است.**
 
-| موضوع | فایل | کِی بخوان |
+| موضوع | فایل مرجع | کِی بخوان |
+|---|---|---|
+| نمودار برای ارائه (ساخت عملی) | `references/persian-charts.md` | کاربر «نمودار» یا «برای ارائه» خواست |
+| همگام‌سازی با گیت‌هاب (بازرسی + push) | `references/live-vs-remote-sync.md` | کاربر پرسید فایل‌ها با گیت‌هاب سینک هستند یا گفت سینک کن |
 |---|---|---|
 | راه‌اندازی آرشیو جدید | `references/bootstrap.md` | ساخت آرشیو برای کاربر جدید |
 | دامنهٔ مجموعه‌ها (In/Out scope) | `references/collection-scope.md` | قبل از پیشنهاد مجموعه به کاربر |
@@ -135,7 +145,8 @@ Goal: zero heavy-mixed lines outside tables and code blocks. Doubling file size 
 | Live vs GitHub wiki: read-only sync audit | `references/live-vs-remote-sync.md` |
 | Github setup + sync (token, clone target, push cycle) | `references/readme-and-docs.md` |
 | قرارداد صفحهٔ ویکی + نمونهٔ کامل | `references/wiki-page-contract.md` | قبل از نوشتن صفحهٔ `sources/` |
-| منبع در حال مطالعه (User-Reading) | `references/living-source.md` | کاربر گفت «کتاب X را شروع کردم» |
+| یادداشت شخصی کاربر (User-Note) | `references/user-note.md` | کاربر گفت «منبع این جمله یادداشت خودم است» — جمله‌ای که منبعش خود کاربر است، نه سند. شامل: تشخیص مجموعه، یک دفتر به ازای هر مجموعه، و قاعدهٔ «هیچ فایل یادداشتی از پیش ساخته نمی‌شود» |
+| منبع در حال مطالعه (User-Reading) | `references/living-source.md` | **هر** اشاره‌ای به منبعی که کاربر «در حال مطالعه» است — نه فقط جملهٔ «کتاب X را شروع کردم»: «منابع در حال مطالعه»، «کتابی که دارم می‌خوانم»، «یادداشت‌های خواندنم»، یا پرسش درباره اینکه چنین چیزی در آرشیو هست یا نه |
 | تصمیم مسیر جستجو (نقطه‌ای vs تحلیلی) | `references/dual-path-query.md` | قبل از پاسخ به سؤال — شامل سه چک حساب قبل از تفسیر «روند» (جمع ستون‌ها vs جمع اعلامی، یکسانی قاعدهٔ محاسبه بین سال‌ها، تعداد نقاط) و ساخت نمودار فارسی با matplotlib: **رشتهٔ خام بده، reshaper/bidi نصب نکن**، سنجش جهت با همبستگی تصویر |
 | نرمال‌سازی فارسی + FTS5 | `references/persian-normalization.md` | خطای فولدینگ یا ارقام فارسی در جستجو |
 | Lint ساختاری + محتوایی | `references/wiki-lint.md` | قبل از گزارش به کاربر |
@@ -250,7 +261,47 @@ curl -sS https://api.groq.com/openai/v1/audio/transcriptions \
 
 **Voice command vs question detection:** The model cannot distinguish from audio alone. Use speech markers ("اضافه کن", "ثبت کن" vs "چیه؟", "معلومه؟") + file accompaniment. **Always confirm before ingest** — show transcript, ask "Add to <collection>?". In doubt, show transcript and ask briefly.
 
+## منبع‌سنجی پیش از آرشیو / Source Gate
+
+**هیچ جمله یا نقلی آرشیو نمی‌شود تا وقتی نوع منبعش روشن شود.** نوع منبع را **کاربر** می‌گوید؛ تشخیص اینکه «این منبع از قبل در آرشیو هست یا نه» **وظیفهٔ توست، نه کاربر**.
+**No sentence or quote is archived until its source type is stated.** The **user** states the source type; detecting whether the source already exists is **your job, not the user's**.
+
+### تنها سؤالی که می‌پرسی / The single question
+
+«منبع این جمله چیست؟» — کتاب / صفحهٔ وب / فایل / یادداشت خودت
+
+### مسیر بر اساس پاسخ کاربر / Route by the user's answer
+
+| کاربر می‌گوید منبعش… | نوع / kind | مسیر فایل خام | دستور |
+|---|---|---|---|
+| کتاب (با نویسنده) | `user-reading` | `raw/files/User-Reading-<slug>.md` | `ur-new` + `ur-add` |
+| صفحهٔ وب / لینک | `web` | `raw/web/<date>-<slug>.md` | `add` |
+| فایل می‌فرستد (PDF/DOCX/XLSX/…) | `pdf`/`docx`/… | `raw/files/<نام اصلی>` | `add` |
+| فایل از قبل در آرشیو است | — | append به صفحهٔ ویکی همان فایل | — |
+| ویس / سخنرانی | `audio` | `raw/audio/<slug>.transcript.md` | `add` |
+| عکس | `image` | `raw/images/<slug>.md` | `add` |
+| یادداشت خود کاربر | `user-note` | `raw/files/User-Note-<slug>.md` | `note-new` + `note-add` |
+
+### کارهایی که خودت انجام می‌دهی، بدون پرسیدن / Yours to do, unasked
+
+1. `ur-list` + `note-list` + `search` → **منبع از قبل هست؟** هست → همان را ادامه بده؛ نیست → منبع تازه → پیش‌نمایش.
+2. تشخیص زبان از متن.
+3. تعیین مجموعه از `COLLECTION.md` — و **اعلام دلیل**.
+4. پیشنهاد عنوان — نه پرسیدن عنوان.
+
+**هرگز از کاربر نپرس «این منبع از قبل هست یا نه» — این کار توست.**
+**Never ask the user whether the source already exists — that is your job.**
+
+### تنها سؤال دوم، و فقط وقتی لازم است / The only second question
+
+اگر یادداشت شخصی است و از خود جمله معلوم نیست به کدام مجموعه تعلق دارد: «این یادداشت دربارهٔ کدام موضوع است؟»
+**هیچ فایل یادداشتی از پیش ساخته نمی‌شود.** `User-Note-*.md` فقط بعد از آنکه کاربر گفت «منبعش یادداشت خودم است» **و** پیش‌نمایش را تأیید کرد ساخته می‌شود.
+**No note file is ever pre-created.** A `User-Note-*.md` appears only after the user says the source is their own note **and** approves the preview.
+
 ## منبع در حال مطالعه / Living Source
+
+**این مسیر فقط برای کتاب است.** اگر منبع، یادداشت خود کاربر است → بخش «یادداشت شخصی» و `references/user-note.md`.
+**This path is for books only.** If the source is the user's own note → see the Personal Note section and `references/user-note.md`.
 
 **کاربر می‌گوید «کتاب X را شروع کردم».** این یک مسیر جدا از ingest عادی است: فایل خام می‌تواند رشد کند.
 **User says "I started book X".** Separate path from normal ingest: the raw file may grow.
@@ -268,6 +319,14 @@ curl -sS https://api.groq.com/openai/v1/audio/transcriptions \
 4. **پیش‌نمایش + تأیید** — جدول زیر را نشان بده. **تا «تأیید» نگرفتی، هیچ فایلی نساز.**
    **Preview + confirm** — show the table below. **Create nothing before "approved".**
 
+   **«الف» تأیید نیست.** وقتی چند شکل را با حرف پیشنهاد دادی و کاربر فقط حرف را زد، مرحلهٔ ۳ و ۴ هنوز انجام نشده‌اند: اول فیلدهای الزامی را بپرس، بعد جدول را نشان بده، بعد `ur-new`. رد کردن این دو مرحله، frontmatter حدسی را قفل می‌کند و کار را به حذف کامل می‌کشاند.
+
+   **"A" is not approval.** When you offered lettered forms and the user replied with just the letter, steps 3 and 4 have not yet happened: ask the required fields, show the table, then `ur-new`. Skipping them locks guessed frontmatter and forces a full deletion.
+
+   **تأیید انتخاب نوع ≠ تأیید پیش‌نمایش.** وقتی پیشنهاد چندگزینه‌ای می‌دهی (الف/ب/ج — کدام نوع منبع؟) و کاربر فقط حرفِ گزینه را می‌زند، او **دسته‌بندی** را تأیید کرده، نه جدول پیش‌نمایش را. مرحلهٔ ۳ و ۴ سر جایشان می‌مانند: اول فیلدهای الزامی را بپرس، بعد جدول را نشان بده، بعد بساز. اگر بعد از «الف» مستقیم `ur-new` بزنی، عنوان/نویسندهٔ حدسی در frontmatter **قفل** می‌شود (تغییر فیلد موجود ممنوع) و راه برگشت فقط حذف کامل و ساخت دوباره است.
+
+   **Picking an option is not approving the preview.** When you offer a lettered choice (which source type?) and the user replies with just the letter, they approved the **category**, not the preview table. Steps 3 and 4 still stand: ask the required fields, show the table, then create. Skipping to `ur-new` locks guessed title/author into frontmatter permanently — the only recovery is full deletion and recreation.
+
 ```
 📖 پیش‌نمایش منبع جدید / New source preview
 
@@ -280,6 +339,25 @@ curl -sS https://api.groq.com/openai/v1/audio/transcriptions \
 نام فایل / Filename User-Reading-<slug>.md
 صفحه ویکی / Wiki    wiki/sources/user-reading-<slug>.md
 ```
+
+## یادداشت شخصی / Personal Note (user-note)
+
+**کاربر می‌گوید «منبع این جمله یادداشت خودم است».** مسیر جدا از کتاب: بدون نویسنده، بدون صفحه — تاریخ جایش را می‌گیرد.
+**User says the source is their own note.** Separate from books: no author, no page — a date takes the page's place.
+
+- **جایگاه:** `user-note` یک **نوع منبع** است، نه یک مجموعه. در هر مجموعه‌ای می‌نشیند (یادداشت نگهداشت در `maintenance-learning`، یادداشت اداری در `office-works`).
+- **یک دفتر به ازای هر مجموعه:** `raw/files/User-Note-<collection-slug>.md` — همهٔ یادداشت‌های شخصی آن مجموعه در یک فایل، با `q-NNN` و تاریخ.
+- **هیچ فایل یادداشتی از پیش ساخته نمی‌شود.** فقط بعد از اعلام کاربر + تأیید پیش‌نمایش.
+- **مجموعه را خودت تشخیص بده و اعلام کن.** فقط اگر از جمله معلوم نبود، بپرس: «این یادداشت دربارهٔ کدام موضوع است؟»
+- **مجموعهٔ جدید با تأیید صریح** — اگر هیچ‌کدام جا نگرفت، پیشنهاد بده و منتظر تأیید بمان.
+
+```bash
+python3 /opt/data/documents/doclib.py note-new <slug> --title "<عنوان دفتر>" --lang fa -c <collection>
+python3 /opt/data/documents/doclib.py note-add <slug> -q "<متن یادداشت>" -t "<موضوع>" -c <collection>
+python3 /opt/data/documents/doclib.py note-list
+```
+
+جزئیات کامل: `references/user-note.md`.
 
 5. **ساخت** — `ur-new` (فایل خام + صفحه ویکی + ثبت در `index.md` خودکار)
    **Create** — `ur-new` (raw + wiki page + `index.md` entry, all automatic)
@@ -329,6 +407,29 @@ Wiki page auto-regenerated (two views + topics + cancelled). Do not hand-edit.
 
 **`q-NNN` را دستی نشمار و تولید نکن.** همیشه `ur-add` بزن؛ شماره بعدی از فایل خام خوانده می‌شود. اگر خودت شماره بگذاری، لغوها و فاصله‌ها باعث برخورد می‌شود.
 **Never hand-pick `q-NNN`.** Always go through `ur-add`; it derives the next number from the raw file.
+
+### پیت‌فال: حذف یک منبع user-reading که اشتباه ساخته شد / Pitfall: removing a wrongly-created user-reading source
+
+هیچ دستور `ur-rm` وجود ندارد. `doclib.py rm` فقط از **ایندکس** حذف می‌کند، نه فایل. پس چهار جا باید برگردد — و ترتیبش مهم است:
+
+There is no `ur-rm`. `doclib.py rm` only drops index rows, not files. Four places must be reverted, in this order:
+
+```bash
+cd /opt/data/documents
+python3 doclib.py rm <file_id>          # 1. rows from files + chunks + chunks_fts
+rm collections/<c>/raw/files/User-Reading-<slug>.md      # 2. raw
+rm collections/<c>/wiki/sources/user-reading-<slug>.md   # 3. wiki page
+# 4. hand-edit the row out of collections/<c>/wiki/index.md
+python3 doclib.py stats && python3 doclib.py lint        # verify against baseline
+```
+
+**چرا یک نقل‌قول = دو ردیف ایندکس:** `ur-new`/`ur-add` هم فایل خام را ایندکس می‌کنند و هم صفحهٔ ویکی را. پس برای یک منبع با یک نقل‌قول، **چهار** ردیف `files` دیده می‌شود (۲ بار × دو فایل) و دو تا `file_id` متفاوت دارد. هر دو باید جدا حذف شوند — حذف یکی، تکه‌های ویکی را یتیم می‌گذارد.
+
+**One quote = two index rows.** `ur-new`/`ur-add` index both the raw file and the regenerated wiki page, so a single-quote source leaves two distinct `file_id`s. Remove both or the wiki-page chunks stay orphaned.
+
+**اسکیمای `index.db` برای بازرسی:** جدول `files` ستون‌های `file_id, collection, name, rel_path, source_type, size, sha256, n_chunks, added_at` دارد؛ جدول `chunks` ستون‌های `file_id, idx, page, text, fts_key`. **ستونی به نام `path` یا جدولی به نام `documents` وجود ندارد** — کوئری با `where path like ...` خطای `no such column` می‌دهد. با `rel_path` فیلتر کن.
+
+**Schema:** `files` uses `rel_path` (there is no `path` column, and no `documents` table) — filter on `rel_path`.
 
 ### پیت‌فال: `index.md` هر مجموعه قالب متفاوتی دارد / Pitfall: index.md formats differ per collection
 

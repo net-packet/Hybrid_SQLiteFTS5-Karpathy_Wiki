@@ -73,6 +73,24 @@ Before creating a new `wiki/` page, search if one exists for that topic. If yes,
 هیچ فایلی بدون اینکه اول موضوعش تشخیص داده شود، مجموعه‌اش پیشنهاد شود و کاربر تأیید کند، اضافه نمی‌شود.
 No file added without: detect topic → propose collection → get user confirmation.
 
+### ۷. منبع پیش از آرشیو / Source Before Archive
+
+هیچ جمله یا نقلی آرشیو نمی‌شود تا وقتی **نوع منبعش** روشن شود. نوع منبع را کاربر می‌گوید.
+**تشخیص «منبع از قبل هست یا نه» وظیفهٔ دستیار است، نه کاربر.**
+No text is archived before its **source type** is stated. The user states the source type.
+**Detecting whether the source already exists is the assistant's job, not the user's.**
+
+| کاربر می‌گوید منبعش… | نوع | مسیر |
+|---|---|---|
+| کتاب | `user-reading` | `raw/files/User-Reading-<slug>.md` |
+| صفحهٔ وب | `web` | `raw/web/<date>-<slug>.md` |
+| فایل (PDF/DOCX/XLSX/…) | `pdf`/`docx`/… | `raw/files/<نام اصلی>` |
+| ویس | `audio` | `raw/audio/<slug>.transcript.md` |
+| عکس | `image` | `raw/images/<slug>.md` |
+| یادداشت خود کاربر | `user-note` | `raw/files/User-Note-<slug>.md` |
+
+**هیچ فایل یادداشتی از پیش ساخته نمی‌شود.** / **No note file is ever pre-created.**
+
 ## قرارداد صفحه ویکی / Wiki Page Contract
 
 هر صفحه در `wiki/sources/` **باید** این ساختار را داشته باشد. `lint` نبودش را گزارش می‌دهد.
@@ -177,13 +195,14 @@ Staleness same: if source a page was built on changed, page must be re-read.
 | `image` | `raw/images/` | **مدل خودش می‌خواند** — صفر نصب / **Model reads directly** — zero install |
 | `audio` | `raw/audio/` | Groq Whisper large-v3 (STT) |
 | `user-reading` | `raw/files/User-Reading-<slug>.md` | **منبع زنده** — append-only، هر نقل‌قول یک تکه / **Living source** — append-only, one chunk per quote |
+| `user-note` | `raw/files/User-Note-<slug>.md` | **یادداشت شخصی** — append-only، یک دفتر به ازای هر مجموعه، بدون نویسنده/صفحه، با تاریخ / **Personal note** — append-only, one notebook per collection, no author/page, dated |
 
 ## منبع در حال مطالعه (`user-reading`) / Living Source
 
-**استثنای یگانه بر قاعده «raw تغییرناپذیر».** / **The only exception to raw immutability.**
+**یکی از دو استثنای قاعده «raw تغییرناپذیر»** (دیگری `user-note`). / **One of the two exceptions to raw immutability** (the other is `user-note`).
 
-فایلی که نامش با `User-Reading-` شروع می‌شود، تنها فایلی است که بعد از ساخت می‌تواند تغییر کند — و آن هم فقط با **افزودن**.
-A file whose name starts with `User-Reading-` is the only file that may change after creation — and only by **appending**.
+فایلی که نامش با `User-Reading-` شروع می‌شود، بعد از ساخت فقط با **افزودن** تغییر می‌کند.
+A file whose name starts with `User-Reading-` changes after creation only by **appending**.
 
 ### چه زمانی / When
 
@@ -281,6 +300,83 @@ Each quote is **one separate chunk** in `index.db`, with its page number. Point 
 python3 doclib.py ur-new <slug> --title "<عنوان>" -a "<نویسنده>" -y <سال> -c <collection>
 python3 doclib.py ur-add <slug> -p <صفحه> -q "<متن>" [-t "<موضوع>"] [-n "<یادداشت>"] -c <collection>
 python3 doclib.py ur-list
+```
+
+## یادداشت شخصی (`user-note`) / Personal Note
+
+**دومین استثنا بر قاعدهٔ «raw تغییرناپذیر».** / **The second exception to raw immutability.**
+
+**فرق با `user-reading`:** آن یکی نقل‌قول از کتاب با ارجاع صفحه است؛ این یکی جملهٔ خود کاربر — بدون نویسنده، بدون صفحه، با تاریخ.
+**Difference from `user-reading`:** that one is a book quote with a page reference; this one is the user's own sentence — no author, no page, dated.
+
+### چه زمانی / When
+
+کاربر می‌گوید «منبع این جمله یادداشت خودم است». **هیچ فایلی بدون تأیید صریح ساخته نمی‌شود.**
+User says the sentence's source is their own note. **No file is created without explicit confirmation.**
+
+### جایگاه / Placement
+
+**`user-note` یک نوع منبع است، نه یک مجموعه.** در هر سه مجموعه می‌نشیند — یادداشت نگهداشت در `maintenance-learning`، اداری در `office-works`، AI در `ai-learning`. تشخیص مجموعه با دستیار است؛ فقط اگر از جمله معلوم نبود می‌پرسد.
+**`user-note` is a source type, not a collection.** It lives in any collection — maintenance notes in `maintenance-learning`, office notes in `office-works`, AI notes in `ai-learning`. The assistant picks the collection; it asks only when the sentence does not decide it.
+
+**یک دفتر به ازای هر مجموعه** — همهٔ یادداشت‌های شخصی یک مجموعه در یک فایل.
+**One notebook per collection** — all of a collection's personal notes in one file.
+
+### نام‌گذاری / Naming
+
+```
+raw/files/User-Note-<english-slug>.md
+wiki/sources/user-note-<english-slug>.md
+```
+
+### frontmatter اجباری / Required Frontmatter
+
+```yaml
+source_type: user-note
+mutable: append-only
+title: <عنوان دفتر>
+lang: fa | en
+collection: <نام مجموعه>
+started: <YYYY-MM-DD>
+```
+
+بدون `author`، بدون `page_ref_basis`. / No `author`, no `page_ref_basis`.
+
+### ساختار بدنه / Body Structure
+
+```markdown
+## q001 — 2026-12-07
+> متن یادداشت
+
+**موضوع:** (اختیاری)
+**یادداشت:** (اختیاری)
+**افزوده:** 2026-12-07
+```
+
+**صفحه ندارد — تاریخ جایش را می‌گیرد.** `q-NNN` همچنان شناسهٔ ثبات است.
+**No page — a date takes its place.** `q-NNN` remains the stability ID.
+
+### مجاز و ممنوع / Allowed vs Forbidden
+
+| عمل / Action | مجاز / Allowed |
+|---|---|
+| افزودن `q-NNN` جدید / Add new `q-NNN` | ✅ |
+| اصلاح غلط تایپی / Fix typo | ✅ با `**اصلاح:** <تاریخ>` |
+| حذف یادداشت / Delete note | ❌ — `**لغو:** دلیل` بنویس |
+| تغییر فیلد موجود frontmatter / Modify existing field | ❌ |
+| شماره‌گذاری مجدد / Renumber | ❌ |
+
+### صفحه ویکی / Wiki Page
+
+یک صفحه per دفتر، خودکار بازتولید می‌شود. دو بخش: **نمای ۱ — به ترتیب افزودن**، **موضوعات پوشش‌داده‌شده**. (نمای «به ترتیب صفحه» وجود ندارد — یادداشت صفحه ندارد.)
+One page per notebook, auto-regenerated. Two sections: **in order added**, **topics covered**. (No "by page" view — notes have no pages.)
+
+### دستورها / Commands
+
+```bash
+python3 doclib.py note-new <slug> --title "<عنوان دفتر>" [--lang fa] -c <collection>
+python3 doclib.py note-add <slug> -q "<متن یادداشت>" [-t "<موضوع>"] [-n "<یادداشت>"] -c <collection>
+python3 doclib.py note-list
 ```
 
 ## فایل‌های مرتبط در `raw/` / Sidecar Files in `raw/`

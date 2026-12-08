@@ -3,6 +3,9 @@
 > مسیر جدا از ingest عادی: فایل خام کتاب **می‌تواند رشد کند**. در تناقض با `SKILL.md`، **`SKILL.md` برنده است**.
 >
 > A path separate from normal ingest: the raw book file **may grow**. In conflict with `SKILL.md`, **`SKILL.md` wins.**
+>
+> **این مسیر فقط برای کتاب است.** اگر منبع، یادداشت خود کاربر است → `references/user-note.md`.
+> **This path is for books only.** If the source is the user's own note → `references/user-note.md`.
 
 ## تعریف
 
@@ -19,6 +22,9 @@ Mandatory flow (6 steps)
 ### ۱. جستجو — کتاب از قبل هست؟
 
 Step 1: Search — does the book already exist?
+
+> **پیش‌شرط: کاربر گفته منبع کتاب است.** اگر هنوز نگفته، اول Source Gate را اجرا کن (`SKILL.md` → «منبع‌سنجی پیش از آرشیو»): **یک** سؤال — «منبع این جمله چیست؟». **هرگز نپرس «این کتاب از قبل هست یا نه»** — این مرحله وظیفهٔ توست.
+> **Precondition: the user has said the source is a book.** If not, run the Source Gate first (`SKILL.md` → Source Gate): **one** question — "what is this sentence's source?". **Never ask "does this book already exist"** — that step is yours.
 
 ```bash
 python3 /opt/data/documents/doclib.py ur-list
@@ -67,6 +73,10 @@ Step 4: Preview + approval
 **تا «تأیید» نگرفتی، هیچ فایلی نساز.** این جدول را نشان بده:
 
 **Create no file before you get "approved".** Show this table:
+
+**«الف» پیش‌نمایش نیست.** اگر چند شکل منبع را با حرف پیشنهاد دادی (منبع زنده / صفحهٔ مفهوم / یادداشت کوتاه) و کاربر فقط «الف» زد، او **شکل** را انتخاب کرده، نه مشخصات را. اینجا نه یک گام بلکه دو گام مانده: بپرس عنوان/نویسنده/زبان، بعد جدول بالا را نشان بده، بعد `ur-new`. اگر مستقیم بسازی، `ur-new` سه جا فایل می‌سازد و فیلدهای حدسی در frontmatter **قفل** می‌شوند (تغییر فیلد موجود ❌ — جدول «مجاز و ممنوع»)؛ برگشت فقط با حذف کامل است.
+
+**"A" is not the preview.** If you offered lettered source forms and the user replies with just the letter, they picked the **form**, not the details. Two steps still remain: ask title/author/language, show the table above, then `ur-new`. Build immediately and three places get files while the guessed frontmatter is **locked** (existing field ⛔ — the Allowed/Forbidden table); recovery is a full deletion.
 
 ```
 📖 پیش‌نمایش منبع جدید / New source preview
@@ -170,6 +180,38 @@ Indexing
 
 - The wiki page is **regenerated automatically** (two views + topics + cancelled). **Do not edit it by hand.**
 - **Do not count or generate `q-NNN` yourself.** Always use `ur-add`; the next number is read from the raw file. Manual numbering collides with cancellations and gaps.
+
+## پیت‌فال: حذف منبع زنده‌ای که پیش از تأیید ساخته شد
+
+Pitfall: deleting a living source built before approval
+
+`ur-rm` وجود ندارد؛ `doclib.py rm` **فقط ردیف ایندکس** را می‌برد و فایل را نه. `ur-new` + یک `ur-add` چهار ردیف `files` می‌سازد (خام و صفحهٔ ویکی، هر کدام دو بار) با **دو `file_id` متفاوت**. ترتیب برگشت:
+
+There is no `ur-rm`; `doclib.py rm` drops **only index rows**. `ur-new` plus one `ur-add` leaves **four** `files` rows (raw and wiki page, twice each) under **two distinct `file_id`s**. Revert in this order:
+
+```bash
+cd /opt/data/documents
+python3 doclib.py rm <id_raw>
+python3 doclib.py rm <id_wiki>            # ۱. هر دو id، جدا
+rm collections/<c>/raw/files/User-Reading-<slug>.md       # ۲.
+rm collections/<c>/wiki/sources/user-reading-<slug>.md    # ۳.
+# ۴. ردیف را دستی از collections/<c>/wiki/index.md بردار
+python3 doclib.py stats                   # ۵. با baseline مقایسه کن
+python3 doclib.py search "<عنوان>"        # باید «نتیجه‌ای پیدا نشد» بدهد
+python3 doclib.py ur-list                 # باید خالی باشد
+```
+
+**`index.md` را با `write_file` بنویس، نه sed.** برگرداندن به قالب اولیه («هنوز منبعی اضافه نشده») یک بازنویسی است نه ویرایش؛ `write_file` با محتوای کامل امن‌تر است.
+
+**Rewrite `index.md` with `write_file`, not sed.** Restoring the empty-state template is a replacement, not an edit.
+
+**فیلتر روی `rel_path`، نه `path`.** جدول `files` ستون `path` ندارد و جدول `documents` وجود ندارد؛ کوئری با `where path like ...` خطای `no such column` می‌دهد. ستون‌ها: `files(file_id, collection, name, rel_path, source_type, size, sha256, n_chunks, added_at)` و `chunks(file_id, idx, page, text, fts_key)`.
+
+**Filter on `rel_path`.** There is no `path` column and no `documents` table — `where path like ...` raises `no such column`. Also `chunks_fts` has no `text` column; to confirm a deletion, count rows in `files` for that collection instead of querying FTS.
+
+**یتیمی را با مقایسهٔ جدول‌ها بسنج، نه با جستجوی FTS.** یک توکن از متن حذف‌شده ممکن است در `chunks_fts` بماند بدون اینکه یتیم باشد (FTS مستقل نگه‌داری می‌شود). بررسی درست: `select count(*) from chunks where file_id not in (select file_id from files)` — باید صفر بدهد.
+
+**Verify orphaning by comparing tables, not by querying FTS.** A token from the deleted text can linger in `chunks_fts` without being orphaned (FTS is maintained independently). The right check is `select count(*) from chunks where file_id not in (select file_id from files)` — must be zero.
 
 ## پیت‌فال: `index.md` هر مجموعه قالب متفاوتی دارد
 
