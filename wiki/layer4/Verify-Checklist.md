@@ -13,7 +13,7 @@ python3 src/setup.py --root ~/archive --skip-install --verify
     PASS  schema       tables ok=True, user_version=100
     PASS  add          files rows=1
     PASS  search       query 'قرارداد' -> hit
-    PASS  lint         ✅ هیچ ایرادی پیدا نشد.
+    PASS  lint         ✅ ایرادی در فایل‌های موجود پیدا نشد — یعنی «مشکلی در چیزهایی که نگاه کردم نبود»، نه «چیزی کم نیست».
 
 VERIFY: PASS
 ```

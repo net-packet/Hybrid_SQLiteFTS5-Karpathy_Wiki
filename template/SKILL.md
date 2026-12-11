@@ -16,6 +16,8 @@ cat /opt/data/documents/SCHEMA.md
 
 **Every time:** (1) new file/link/voice/image arrives, or (2) user wants to search, or (3) question about contracts/budgets/maintenance/notes → read SCHEMA.md first.
 
+**هر دروازه‌ای که می‌گوید «فقط وقتی X»، گام سنجش X را هم لازم دارد** — بدون آن متن مرده است: کسی نقضش نمی‌کند و کسی هم متوجه نمی‌شود. آن گام الان موجود است: ingest step 9 (ارتقا در همان پاس) و بازرسش `lint` بررسی ۷. ولی بررسی ۷ فقط سلول‌های جدول `sources/` را می‌بیند — متنِ روایی را نه؛ پس این دو مکمل هم‌اند نه جانشین. → `references/wiki-promotion.md`
+
 ## ساختار
 
 ```
@@ -31,9 +33,9 @@ cat /opt/data/documents/SCHEMA.md
 
 مجموعه‌های موجود: `office-works` (کارهای اداری / Admin Works), `maintenance-learning` (آموزش نگهداشت / Maintenance Learning), `ai-learning` (آموزش هوش مصنوعی / AI Learning).
 
-**قاعده مقیاس‌بندی ویکی:** `entities/` و `concepts/` فقط وقتی ساخته می‌شوند که موضوع در **چند منبع** تکرار شده باشد. یک منبع → فقط `sources/` page. این از پر شدن ویکی با صفحات نیمه‌پر جلوگیری می‌کند.
+**قاعده مقیاس‌بندی ویکی:** `entities/` و `concepts/` وقتی ساخته می‌شوند که موضوع **≥۲ منبع مستقل** داشته باشد **یا** در یک منبع محوری باشد (در عنوان سند، یا سند تماموکمال دربارهٔ آن). یک منبع غیرمحوری → فقط `sources/` page. **این دو پوشه بدون تأیید کاربر ساخته می‌شوند**؛ جای دروازه، آستانه + استناد + «گسترش بده، نساز» است. جزئیات: `SCHEMA.md` قاعدهٔ ۴.
 
-**Wiki scaling rule:** `entities/` and `concepts/` only created when topic appears in **multiple sources**. One source → only `sources/` page. Prevents half-empty wiki pages.
+**Wiki scaling rule:** `entities/`/`concepts/` created when a topic has **≥2 independent sources** **or** is central to one source (its title, or a document wholly about it). One non-central source → only a `sources/` page. **These two directories are created without user approval** — the threshold, citations, and "extend, don't create" replace the gate. Detail: `SCHEMA.md` rule 4.
 
 ## قواعد سخت / Hard Rules
 
@@ -188,12 +190,12 @@ Goal: zero heavy-mixed lines outside tables and code blocks. Doubling file size 
    Link in `wiki/index.md` — or lint marks it orphan
 8. به `wiki/log.md` یک ورودی append کن: منبع، نوع، بازه، جمع‌ها، نتیجهٔ سه بررسی، نکات تحلیل و شمارهٔ id هر دو ردیف ایندکس. `log.md` تنها جایی است که «چه چیزی کِی و چرا اضافه شد» می‌ماند — بدون آن جلسهٔ بعد فقط فایل‌ها را می‌بیند، نه تصمیم‌ها را.
    Append an entry to `wiki/log.md` — source, type, period, totals, the three checks, analysis notes, and the `id` of both indexed rows. It is the only record of what was added when and why.
-9. `lint` را اجرا کن و خروجی‌اش را به‌عنوان شاهد گزارش بده
-   Run `lint` and report its output as evidence
-8. `wiki/log.md` را آپدیت کن
-   Update `wiki/log.md`
-9. `python3 /opt/data/documents/doclib.py lint -c <collection>` بزن و ایرادها را درست کن
+9. **ارتقا / Promote:** موضوعاتی که با این سند از آستانه گذشتند (≥۲ منبع مستقل، یا محوری در همین سند) را بساز یا به‌روز کن — **بدون پرسیدن**. هر صفحه بلوک `## منابع` با ≥۲ لینک صفحهٔ منبع، یک ردیف در `index.md`، و `doclib.py add collections/<c>/wiki/` روی پوشه. قبل از ساخت، نام و املاهای دیگرش را جستجو کن؛ اگر صفحهٔ نزدیک هست همان را گسترش بده (قاعدهٔ ۳). و یک خط گزارش بده: `promoted: <slug>, <slug>`.
+   **Promote:** create or update the topics this source pushed over the threshold (≥2 independent sources, or central to this very document) — **without asking**. Each page: a `## منابع` block with ≥2 source-page links, a row in `index.md`, then `doclib.py add collections/<c>/wiki/` on the directory. Search the name and its spelling variants first; if a near page exists, extend it (rule 3). Report one line: `promoted: <slug>, <slug>`.
+10. `python3 /opt/data/documents/doclib.py lint -c <collection>` بزن و ایرادها را درست کن
    Run `lint`, fix all errors
+
+پس از `lint`، نتیجه را به کاربر گزارش بده — قالب در بخش «گزارش وضعیت به کاربر».
 
 پس از `lint`، نتیجه را به کاربر گزارش بده — قالب در بخش «گزارش وضعیت به کاربر».
 After `lint`, report the result to the user — format in "Status Reporting".
@@ -718,7 +720,7 @@ done
 
 **۳. ادعاهای عددی را جمع کن.** «eight-step»، «۸ مرحله»، «39 pages» — این‌ها بی‌صدا کهنه می‌شوند:
 ```bash
-grep -rn "eight-step\|8 مرحله\|۸ مرحله\|nine-step\|9 مرحله\|39 pages\|30 pages" \
+grep -rn "eight-step\|8 مرحله\|۸ مرحله\|nine-step\|9 مرحله\|ten-step\|10 مرحله\|39 pages\|30 pages" \
   --include="*.md" . --exclude-dir=.git --exclude-dir=dist --exclude-dir=node_modules
 find wiki -name '*.md' | wc -l   # عدد واقعی
 ```
@@ -729,7 +731,7 @@ python3 tools/build_docs.py && git status --porcelain docs/reference   # خال�
 ```
 
 **۴ب. ولی قبل از همگام‌کردن دستی، بپرس آیا آن صفحهٔ دست‌نویس اصلاً باید وجود داشته باشد.** همگام‌کردن دستی یک نسخهٔ تکراری، همان مشکلی را که تازه حل کردی یک لایه بالاتر بازمی‌سازد: صفحه‌ای که شش مرحله از نُه مرحله را با شمارش متفاوت تکرار می‌کند. اگر دلیل حذف یک صفحه «تکرار باعث واگرایی می‌شود» بود، تکرارِ باقی‌مانده را با ویرایش دستی زنده نگه ندار — یا حذفش کن، یا صریح بنویس «این خلاصه است، مرجع X است و در اختلاف آن برنده است» و فهرست مراحلش را بردار.
-**4b. But before hand-syncing, ask whether that hand-written page should exist at all.** Hand-syncing a duplicate recreates, one layer up, the exact problem you just solved: a page carrying six of nine steps with different numbering. If the reason for deleting a page was "duplication causes drift", do not keep the surviving duplicate alive by hand-editing it — either delete it, or label it "this is a summary; X is the reference and wins on conflict" and strip its step list.
+**4b. But before hand-syncing, ask whether that hand-written page should exist at all.** Hand-syncing a duplicate recreates, one layer up, the exact problem you just solved: a page carrying six of ten steps with different numbering. If the reason for deleting a page was "duplication causes drift", do not keep the surviving duplicate alive by hand-editing it — either delete it, or label it "this is a summary; X is the reference and wins on conflict" and strip its step list.
 
 **۴ج. علت ساختاری وجود مسیر دست‌نویس را چک کن.** اگر `wiki/` هیچ صفحهٔ فارسی ندارد، `build_docs.py` هرگز نمی‌تواند `docs/fa/` را بسازد — پس آن مسیر مجبوراً دست‌نویس است و تا وقتی `wiki/fa/` ساخته نشود، هیچ‌وقت تولیدی نمی‌شود. این را در گزارش بگو، نه اینکه فقط «دست‌نویس است» را به‌عنوان واقعیت تحویل بدهی.
 **4c. Check the structural reason the hand-written path exists.** If `wiki/` has no Persian pages, `build_docs.py` can never generate `docs/fa/` — so that path is necessarily hand-written and will stay that way until `wiki/fa/` exists. Say that in the report instead of delivering "it is hand-written" as a bare fact.
@@ -786,7 +788,7 @@ grep -c 'show <file_id>' /tmp/probe/SKILL.md   # مرحلهٔ حیاتی که ب
 ```
 
 **هم‌شماره بودن کافی نیست — محتوا را هم بسنج.** دو فهرست می‌توانند هر دو ۹ مرحله باشند و یکی `search`+`show` داشته باشد و دیگری «گزارش به کاربر» اضافه کرده باشد. مرحله‌ها را کنار هم بچین (`grep '^[0-9]\.'` روی هر دو) و تفاوت را نام ببر. مرحله‌ای که در مرجع هست و در قالب نیست، **حذف بی‌صدا** است؛ مرحله‌ای که در قالب هست و در مرجع نیست، **افزودهٔ محلی** است — دومی را از فهرست بیرون ببر (مثلاً «گزارش به کاربر» جای آن زیر فهرست است، نه مرحلهٔ ۸).
-**Matching counts is not enough — compare content.** Two lists can both have nine steps while one carries `search`+`show` and the other added "report to user". Lay them side by side and name the difference. A step in the reference but missing from the template is a **silent deletion**; a step in the template but not the reference is a **local addition** — move it out of the list (e.g. "report to user" belongs below the list, not as step 8).
+**Matching counts is not enough — compare content.** Two lists can both have ten steps while one carries `search`+`show` and the other added "report to user". Lay them side by side and name the difference. A step in the reference but missing from the template is a **silent deletion**; a step in the template but not the reference is a **local addition** — move it out of the list (e.g. "report to user" belongs below the list, not as step 8).
 
 **قاعدهٔ همگام‌سازی دوطرفه است.** «هر تغییر در قالب → در زنده هم اعمال شود» نیمی از کار است؛ نیمهٔ دیگر: هر تغییر در زنده → همان جلسه در قالب. اگر فقط یک جهت را چک کنی، اسکیل زنده جلو می‌افتد و قالب عقب می‌ماند — و همان نسخهٔ عقب‌مانده است که نصب می‌شود.
 **The sync rule is bidirectional.** "Any change to the template → apply to live" is half of it; the other half: any change to live → the template in the same session. Check one direction only and the live skill runs ahead while the template falls behind — and the one that falls behind is the one that gets installed.

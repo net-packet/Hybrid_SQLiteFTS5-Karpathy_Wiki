@@ -106,5 +106,5 @@ answer is not obvious, stop and ask — a document in the wrong collection is
 worse than one that is not indexed yet.
 
 This page shows one document with real output, in five commands. The procedure
-itself — all nine steps, plus audio, images and web pages — is
+itself — all ten steps, plus audio, images and web pages — is
 [Ingest-Workflow](layer3/Ingest-Workflow). Where the two differ, that page wins.

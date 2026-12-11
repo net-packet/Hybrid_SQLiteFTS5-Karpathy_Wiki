@@ -748,6 +748,92 @@ def cmd_links(args):
     return 0
 
 
+# ── کاندیدهای ارتقا / promotion candidates ────────────────────────────────
+_FaRe = re.compile(r"[\u0600-\u06FF]")
+_CandUnit = {"ماه", "سال", "ریال", "میلیارد", "میلیون", "تومان", "هزار",
+             "درصد", "نفر", "روز", "ساعت", "ماهه", "عدد", "جمع", "مجموع",
+             "مورد", "ردیف", "اختلاف", "مبلغ", "شرح", "عنوان", "تاریخ", "کل"}
+_CandNum = re.compile(r"^[\d۰-۹،,./%\-]+$")
+
+
+def _cand_norm(s):
+    s = (s.replace("\u200c", " ").replace("\u200f", "").replace("\u200e", "")
+         .replace("ي", "ی").replace("ك", "ک").replace("ۀ", "ه"))
+    s = re.sub(r"[*`\[\]()<>«»\".,:;!?]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _table_cells(text):
+    """مقدار سلول‌های جدول، بدون سطر عنوان (سطر پیش از جداکننده)."""
+    lines = text.splitlines()
+    seps = {i for i, l in enumerate(lines)
+            if re.match(r"^\s*\|[\s:|\-]+\|\s*$", l) and "-" in l}
+    out = []
+    for i, line in enumerate(lines):
+        row = line.strip()
+        if not row.startswith("|") or (i + 1) in seps:
+            continue
+        if set(row) <= set("|-: "):
+            continue
+        for cell in row.strip("|").split("|"):
+            cell = cell.strip()
+            if cell:
+                out.append(cell)
+    return out
+
+
+def _cand_ok(n):
+    if not 3 <= len(n) <= 60 or not _FaRe.search(n):
+        return False
+    if not re.search(r"[^\d۰-۹\s،,./%\-]", n):
+        return False
+    toks = n.split()
+    if len(toks) > 4 or toks[-1] in _CandUnit:
+        return False
+    if len(toks) > 1 and _CandNum.match(toks[0]):
+        return False
+    return True
+
+
+def _promotion_candidates(wiki_dir, pages, limit=10):
+    """نام‌هایی در جدول ≥۲ صفحهٔ منبع که صفحهٔ entities/ یا concepts/ ندارند."""
+    src = [x for x in pages if x.startswith("sources/")]
+    if len(src) < 2:
+        return []
+    have = set()
+    for page in pages:
+        if not page.startswith(("entities/", "concepts/")):
+            continue
+        have.add(_cand_norm(page.rsplit("/", 1)[-1][:-3].replace("-", " ")))
+        try:
+            head = (wiki_dir / page).read_text(encoding="utf-8").splitlines()[:3]
+        except Exception:
+            head = []
+        for line in head:
+            if line.startswith("# "):
+                have.add(_cand_norm(line[2:]))
+    spread = {}
+    for page in src:
+        try:
+            text = (wiki_dir / page).read_text(encoding="utf-8")
+        except Exception:
+            continue
+        for cell in _table_cells(text):
+            name = _cand_norm(cell)
+            if name and _cand_ok(name):
+                spread.setdefault(name, set()).add(page)
+    out = []
+    for name, files in sorted(spread.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        if len(files) < 2:
+            continue
+        if any(name in h or h in name for h in have):
+            continue
+        out.append((name, len(files)))
+        if len(out) >= limit:
+            break
+    return out
+
+
 def cmd_lint(args):
     dirs = _wiki_dirs(args.collection)
     if not dirs:
@@ -830,17 +916,23 @@ def cmd_lint(args):
             if len(ps) > 1:
                 issues.append((coll, "عنوان تکراری", f"«{t}»: {', '.join(ps)}"))
 
+        # ۷. کاندید بدون صفحه (هشدار — هرگز خطا، هرگز ingest را نمی‌بندد)
+        for name, n_src in _promotion_candidates(wiki_dir, pages):
+            issues.append((coll, "کاندید بدون صفحه",
+                           f"«{name}» در {n_src} صفحهٔ منبع، بی‌صفحه"))
+
     print(f"ویکی: {page_count} صفحه در {len(dirs)} مجموعه\n")
     if not issues:
-        print("✅ هیچ ایرادی پیدا نشد.")
+        print("✅ ایرادی در فایل‌های موجود پیدا نشد — یعنی «مشکلی در چیزهایی که"
+              " نگاه کردم نبود»، نه «چیزی کم نیست».")
         return 0
 
     order = ["لینک شکسته", "منبع گم‌شده", "صفحه یتیم", "در index نیست",
-             "صفحه بی‌منبع", "عنوان تکراری"]
+             "صفحه بی‌منبع", "عنوان تکراری", "کاندید بدون صفحه"]
     counts = {}
     for coll in sorted({c for c, _, _ in issues}):
         rows = [i for i in issues if i[0] == coll]
-        print(f"=== {coll} === ({len(rows)} ایراد)")
+        print(f"=== {coll} === ({len(rows)} مورد)")
         for kind in order:
             hits = [d for _, k, d in rows if k == kind]
             if not hits:

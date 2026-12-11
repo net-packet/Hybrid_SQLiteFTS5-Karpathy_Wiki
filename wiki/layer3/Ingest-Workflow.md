@@ -3,7 +3,7 @@
 **This is the only procedure.** Every other page that describes ingest defers to
 this one; if something disagrees with this page, this page wins.
 
-## The nine steps
+## The ten steps
 
 | # | Step | Who does it |
 |---|---|---|
@@ -15,7 +15,8 @@ this one; if something disagrees with this page, this page wins.
 | 6 | write `wiki/sources/<slug>.md` with citations | human or agent |
 | 7 | **`doclib.py add <wiki page> -c <collection>`** | one command — **do not skip** |
 | 8 | register in `wiki/index.md` and `wiki/log.md` | two line edits |
-| 9 | `doclib.py lint -c <collection>` | one command |
+| 9 | **promote** topics this source pushed over the threshold | write pages — **no approval** |
+| 10 | `doclib.py lint -c <collection>` | one command |
 
 Step 7 is the one that gets forgotten. The page exists on disk and looks
 finished, but until it is indexed `search` cannot find it — and `lint` does not
@@ -140,16 +141,63 @@ One line in `collections/office-works/wiki/log.md`:
 | 2026-11-24 | ingest | contract-1405.pdf → 14 chunks |
 ```
 
-### Step 9 — `lint`
+### Step 9 — promote what crossed the threshold
+
+A source almost never earns an entity or concept page *by itself*. It works by
+pushing an already-repeated topic over the line:
+
+```
+only 1 source, not central   →  sources/ page only
+2+ independent sources       →  entities/ or concepts/ page
+central to 1 source          →  entities/ or concepts/ page
+```
+
+"Central" has a test: the topic is in the document's **title**, or the document
+is **wholly about** it. Named a few times inside one file is not central. Two
+rows in one spreadsheet are still one source.
+
+**No approval step here.** That is deliberate: promotion adds no new facts — it
+consolidates facts already cited in `sources/` — and it is reversible without
+version control: `raw/` is immutable and the page is a derived view, so a wrong
+page is deleted and re-derived from `sources/`. Review therefore happens after
+the fact — read the page and its `## منابع` block — rather than before the
+write. What holds the line instead is the threshold, the citation requirement,
+and rule 3.
+
+Create the page, give it a `## منابع` block
+linking the 2+ source pages it draws on, add a row in `index.md`, then index the
+directory (directories are not restricted to `raw/`):
+
+```bash
+python3 ~/archive/doclib.py add ~/archive/collections/office-works/wiki/entities/
+```
+
+Before writing, search the existing pages for the name **and its spelling
+variants** — one entity written two ways becomes two pages. A near page is
+extended (rule 3), never duplicated.
+
+Report one line: `promoted: khat-gozar, free-ride-traffic`. Review is post-hoc,
+not pre-write.
+
+Promotion happens **inside this ingest**; older candidates are picked up by the
+next ingest of the same collection. There is no separate backfill sweep —
+`lint` only lists what is still waiting.
+
+### Step 10 — `lint`
 
 ```bash
 python3 ~/archive/doclib.py lint -c office-works
 ```
 
-Expect `✅ هیچ ایرادی پیدا نشد`. Six checks run: broken links, orphan pages,
-pages missing from `index.md`, citations to a raw file that does not exist,
-pages with no citation at all, and duplicate titles. See
-[Wiki-Lint](Wiki-Lint.md).
+Expect `✅ ایرادی در فایل‌های موجود پیدا نشد`. Seven checks run: broken links,
+orphan pages, pages missing from `index.md`, citations to a raw file that does
+not exist, pages with no citation at all, duplicate titles, and — as a
+**warning only** — topics repeated across 2+ source pages that still have no
+`entities/`/`concepts/` page (`[کاندید بدون صفحه]`). See [Wiki-Lint](Wiki-Lint.md).
+
+That success line says "no problem in the files I looked at", not "nothing is
+missing". The candidate warning is how the second half of that sentence gets
+answered.
 
 `lint` checks **structure, not searchability**. A page that was never `add`ed
 passes lint and is still invisible to `search`.
@@ -282,9 +330,10 @@ python3 ~/archive/doclib.py add \
 Skipping this is the most common ingest mistake: the page exists, looks
 finished, and `search` cannot find it.
 
-### 7 — register and lint
+### 7 — register, promote, and lint
 
-One row in `wiki/index.md`, one in `wiki/log.md`, then:
+One row in `wiki/index.md`, one in `wiki/log.md`, promote whatever this article
+pushed over the threshold (step 9), then:
 
 ```bash
 python3 ~/archive/doclib.py lint -c office-works
@@ -326,10 +375,11 @@ python3 ~/archive/doclib.py show <file_id>          # read the chunk you will ci
 # write wiki/sources/file.md
 python3 ~/archive/doclib.py add ~/archive/collections/office-works/wiki/sources/file.md -c office-works
 # update wiki/index.md and wiki/log.md
+# promote any topic this source pushed over the threshold (step 9)
 python3 ~/archive/doclib.py lint -c office-works
 ```
 
-Nine steps, two of which are writing prose. The rest is one command each.
+Ten steps, three of which are writing prose. The rest is one command each.
 
 **The step everyone forgets is the second `add`.** A wiki page that is not
 indexed cannot be found, and nothing warns you — `lint` checks structure, not

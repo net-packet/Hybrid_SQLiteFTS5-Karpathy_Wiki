@@ -61,7 +61,7 @@ installing:
     PASS  schema       tables ok=True, user_version=100
     PASS  add          files rows=1
     PASS  search       query 'قرارداد' -> hit
-    PASS  lint         ✅ هیچ ایرادی پیدا نشد.
+    PASS  lint         ✅ ایرادی در فایل‌های موجود پیدا نشد — یعنی «مشکلی در چیزهایی که نگاه کردم نبود»، نه «چیزی کم نیست».
 
 VERIFY: PASS
 ```
@@ -158,7 +158,7 @@ Fourteen, all in one file, no dependencies beyond the extractors.
 | `stats` | counts per collection |
 | `collections` | what exists — run this first if `DOCLIB_ROOT` is in doubt |
 | `links <page> [-c COLL]` | in/out links of a wiki page |
-| `lint [-c COLL]` | six structural checks |
+| `lint [-c COLL]` | six structural checks + one promotion warning |
 | `graph [-c COLL]` | link map of the wiki |
 | `ur-new` / `ur-add` / `ur-list` | "source in progress" — a book you are reading, quote by quote |
 
@@ -209,7 +209,7 @@ not committed: CI rebuilds it from scratch on every push.
 |---|---|
 | Home | [/reference/Home](https://net-packet.github.io/Hybrid_SQLiteFTS5-Karpathy_Wiki/reference/Home) |
 | Install | [/reference/layer3/Install-Quick](https://net-packet.github.io/Hybrid_SQLiteFTS5-Karpathy_Wiki/reference/layer3/Install-Quick) |
-| Ingest — the nine steps | [/reference/layer3/Ingest-Workflow](https://net-packet.github.io/Hybrid_SQLiteFTS5-Karpathy_Wiki/reference/layer3/Ingest-Workflow) |
+| Ingest — the ten steps | [/reference/layer3/Ingest-Workflow](https://net-packet.github.io/Hybrid_SQLiteFTS5-Karpathy_Wiki/reference/layer3/Ingest-Workflow) |
 | CLI | [/reference/layer2/CLI-Reference](https://net-packet.github.io/Hybrid_SQLiteFTS5-Karpathy_Wiki/reference/layer2/CLI-Reference) |
 | Architecture | [/reference/layer1/Why-Hybrid](https://net-packet.github.io/Hybrid_SQLiteFTS5-Karpathy_Wiki/reference/layer1/Why-Hybrid) |
 | Repair | [/reference/layer4/Debug-Playbook](https://net-packet.github.io/Hybrid_SQLiteFTS5-Karpathy_Wiki/reference/layer4/Debug-Playbook) |

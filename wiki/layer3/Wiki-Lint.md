@@ -1,4 +1,4 @@
-# `lint` — six structural checks
+# `lint` — six errors, one warning
 
 ```bash
 python3 doclib.py lint                      # every collection
@@ -10,10 +10,10 @@ Output on a clean wiki:
 ```
 ویکی: 12 صفحه در 1 مجموعه
 
-✅ هیچ ایرادی پیدا نشد.
+✅ ایرادی در فایل‌های موجود پیدا نشد — یعنی «مشکلی در چیزهایی که نگاه کردم نبود»، نه «چیزی کم نیست».
 ```
 
-## The six checks
+## The seven checks
 
 | # | Check | Flags |
 |---|---|---|
@@ -23,6 +23,12 @@ Output on a clean wiki:
 | 4 | missing source | a citation to `../raw/...` where the file does not exist |
 | 5 | no citation | a `sources/` page containing no reference to `raw/` at all |
 | 6 | duplicate title | two pages whose first `# ` heading is identical |
+| 7 | **candidate without a page** — *warning* | a table-cell value repeated in 2+ `sources/` pages with no `entities/`/`concepts/` page |
+
+Check 7 is deliberately not an error. It answers the question the other six
+cannot: what is **missing**, rather than what is malformed. It never blocks
+ingest, it is capped at 10 names per collection, and it is advisory only —
+creating the page is a judgement call that belongs to ingest step 9.
 
 ## What lint cannot check
 
@@ -35,6 +41,8 @@ This is the important half.
 | whether the prose is **true** | no tool can check that |
 | whether `index.md` has the right column count | it is a markdown table, not parsed |
 | whether the frontmatter `source:` is present on a web page | not in the schema |
+| whether a repeated topic lives only in **prose** | check 7 reads table cells, not sentences |
+| that «صنم» and «صنام» are the same entity | no spelling-variant merging; variants are a human note on the page |
 
 Lint proves **structure**, not **truth**. A wiki can pass lint with every number
 wrong. The only defence is the citation rule plus reading the source.
@@ -64,11 +72,12 @@ content into a page that has one.
 
 ## Exit code
 
-`0` when clean, `1` when there are issues. Usable in a pre-commit hook:
+`0` always — `lint` is advisory, and a wiki that fails lint must still be
+ingestable, otherwise the check gets bypassed. Watch the printed list, not `$?`.
 
-```bash
-python3 doclib.py lint || echo "wiki has structural issues"
-```
+A clean run means "no problems in the files that exist". It does **not** mean
+nothing is missing; check 7 is the only part that looks for absence, and it
+only sees names that appear in tables.
 
 ## The graph view
 

@@ -59,8 +59,17 @@ Before creating a new `wiki/` page, search if one exists for that topic. If yes,
 ### ۴. ویکی حداقلی / Minimal Wiki
 `sources/` همیشه ساخته می‌شود (یک صفحه per منبع).
 `sources/` always created (one page per source).
-`entities/` و `concepts/` **فقط وقتی** ساخته می‌شوند که واقعاً موضوعی تکرار شده باشد که ارزش صفحه مستقل داشته باشد.
-`entities/` and `concepts/` **only when** a topic repeats across sources enough to warrant its own page.
+
+`entities/` و `concepts/` وقتی ساخته می‌شوند که موضوع **≥۲ منبع مستقل** داشته باشد، **یا** در یک منبع «محوری» باشد. دو ردیف در یک شیت = یک منبع، نه دو.
+`entities/` and `concepts/` are created when a topic has **≥2 independent sources**, **or** is "central" to one source. Two rows in one sheet = one source, not two.
+
+**«محوری» یعنی / "Central" means:** موضوع در **عنوان** سند آمده، یا سند **تماموکمال** دربارهٔ آن است. «چند بار نامش در یک فایل آمده» محوری نیست.
+The topic is in the document's **title**, or the document is **wholly about** it. "Named a few times inside one file" is not central.
+
+**بدون تأیید قبلی / No prior approval:** ساخت و به‌روزرسانی این دو پوشه **بدون تأیید کاربر** انجام می‌شود؛ محتوا را مدل تعیین می‌کند. جای دروازهٔ تأیید را سه چیز می‌گیرد: (۱) آستانهٔ بالا، (۲) بلوک `## منابع` با ≥۲ لینک صفحهٔ منبع و استناد هر ادعا، (۳) قاعدهٔ ۳ — گسترش بده، نساز. بازبینی **پس‌ازواقع** است (`git show`)، نه پیش‌ازنوشتن.
+Creating and updating these two directories happens **without user approval**; the model decides the content. Three things replace the approval gate: (1) the threshold above, (2) a `## منابع` block with ≥2 source-page links and a citation per claim, (3) rule 3 — extend, don't create. Review is **post-hoc** (`git show`), not pre-write.
+
+**زمان ارتقا / When it happens:** ارتقا در گام ۹ همین ingest رخ می‌دهد. کاندیدهای قدیمی در ingest بعدی همان مجموعه ارتقا می‌یابند — sweep جداگانه و backfill خودکار وجود ندارد؛ `lint` فقط فهرستشان را نشان می‌دهد.
 
 ### ۵. زبان / Language Rules
 - زبان محتوای `wiki/` = زبان منبع اصلی (فارسی→فارسی، انگلیسی→انگلیسی) / Wiki content language = source language (fa→fa, en→en)

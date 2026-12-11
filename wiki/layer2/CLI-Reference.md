@@ -101,9 +101,11 @@ python3 doclib.py reindex -c office-works
 
 ### `lint [-c COLLECTION]`
 
-Six structural checks: broken link, orphan page, missing from `index.md`,
-citation to a missing raw file, page with no citation, duplicate title.
-Exit code `1` when there are issues. See [Wiki-Lint](../layer3/Wiki-Lint).
+Six structural checks — broken link, orphan page, missing from `index.md`,
+citation to a missing raw file, page with no citation, duplicate title — plus one
+**warning**: a topic repeated in 2+ `sources/` pages with no `entities/` or
+`concepts/` page. The warning never fails a run; exit code is always `0`, so
+watch the list, not `$?`. See [Wiki-Lint](../layer3/Wiki-Lint).
 
 ### `graph [-c COLLECTION]`
 
