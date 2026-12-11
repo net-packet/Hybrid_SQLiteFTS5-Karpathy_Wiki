@@ -4,9 +4,9 @@
 >
 > Full ingest flow details. When in conflict with `SKILL.md`, **`SKILL.md` wins.**
 
-## جریان کامل ingest (۹ مرحله)
+## جریان کامل ingest (۱۰ مرحله)
 
-Complete ingest flow (9 steps)
+Complete ingest flow (10 steps)
 
 > مرجع رسمی همین جریان در ریپوی قالب `wiki/layer3/Ingest-Workflow.md` است. این جدول خلاصهٔ آن است؛ در اختلاف، آن صفحه برنده است.
 > The canonical version of this flow is `wiki/layer3/Ingest-Workflow.md` in the template repo. This table summarises it; on conflict that page wins.
@@ -21,7 +21,14 @@ Complete ingest flow (9 steps)
 | 6 | ساخت صفحهٔ ویکی / Create wiki page | `wiki/sources/<short-english-name>.md` |
 | 7 | ایندکس صفحهٔ ویکی / Index wiki page | `doclib.py add <wiki-page-path> -c <coll>` — **حیاتی** |
 | 8 | لینک در `index.md` + `log.md` / Link in `index.md` + `log.md` | به صفحهٔ جدید لینک بده، وگرنه **یتیم** می‌شود |
-| 9 | اجرای `lint` / Run `lint` | `doclib.py lint -c <coll>` — **صفر خطا** |
+| 9 | **ارتقا / Promote** — موضوعاتی که با همین سند از آستانه گذشتند | بدون تأیید؛ `wiki/entities/` یا `wiki/concepts/` + بلوک `## منابع` |
+| 10 | اجرای `lint` / Run `lint` | `doclib.py lint -c <coll>` — **صفر خطا** |
+
+**گام ۹ را با خروجی `lint` نسنج.** فهرست `[کاندید بدون صفحه]` فقط سلول‌های کوتاه جدول را می‌شمارد و **شاخهٔ «محوری در یک سند» را اصلاً نمی‌بیند** — سندی که موضوعش در عنوانش است و هیچ سلول تکراری ندارد، در آن فهرست غایب است. سنجیدن گام ۹ با آن فهرست = انجام‌ندادن گام ۹.
+**Do not evaluate step 9 from `lint` output.** The `[کاندید بدون صفحه]` list only counts short table cells and **cannot see the "central to one source" branch** — a document whose title names the topic, with no repeated cell, is absent from that list. Judging step 9 by that list is not performing step 9.
+
+**نوشتن «promote: هیچ» در `log.md` یک ادعاست، نه انجام کار.** تا وقتی هر دو شاخه (≥۲ منبع، محوری) جدا سنجیده نشده، این خط را ننویس.
+**Writing "promote: none" in `log.md` is a claim, not the work.** Do not write that line until both branches (≥2 sources, central) have been tested separately.
 
 **مرحلهٔ ۷ تنها مرحله‌ای است که فراموش می‌شود.** صفحه روی دیسک هست و تمام‌شده به نظر می‌رسد، ولی تا ایندکس نشود `search` پیدایش نمی‌کند. `lint` هم هشدار نمی‌دهد — ساختار را چک می‌کند، نه قابل‌جستجو بودن را.
 
@@ -38,6 +45,8 @@ Prerequisites before step 1
 - موضوع تشخیص داده شد؟ / Topic identified?
 - مجموعه **پیشنهاد** و **تأیید** شد؟ / Collection **proposed** and **approved**?
 - اگر در دو مجموعه جا داشت → **بپرس** / If it fits two, **ask**
+- **خروجی `lint` قبلی همین مجموعه را خواندی؟** کاندیدهای بی‌صفحهٔ آن صف گام ۹‌اند؛ بدون این خواندن هر پاس از صفر شروع می‌کند و کاندیدهای قدیمی هرگز ارتقا نمی‌یابند (sweep جداگانه وجود ندارد).
+- **Did you read this collection's previous `lint` output?** Its page-less candidates are step 9's queue; without that read every pass starts from zero salience and old candidates are never promoted (there is no separate sweep).
 
 ## PDF / DOCX / XLSX / PPTX / TXT / MD / CSV
 
@@ -50,6 +59,29 @@ Prerequisites before step 1
 ```bash
 python3 /opt/data/documents/doclib.py add "collections/<coll>/raw/files/doc.pdf" -c <coll>
 ```
+
+## PDF اسکن‌شده (بدون لایهٔ متن) — Scanned PDF, No Text Layer
+
+**نشانه:** خروجی `add` می‌گوید `0 تکه` و `n_chunks=0`. این خطا نیست — سند تصویری است.
+**Signal:** `add` prints `0 تکه` / `n_chunks=0`. Not an error — the PDF is image-only.
+
+۱. **OCR نصب نکن.** موتور OCR لازم نیست؛ خود مدل صفحه را می‌خواند.
+۲. صفحه‌ها را به تصویر بده و بخوان. `pymupdf` در محیط اصلی نیست؛ یک‌بار محیطش را بساز:
+   `PY="$(hermes pm environment pdf-pymupdf --requirement 'pymupdf>=1.26,<3' | tail -1)"`
+   سپس هر صفحه را با `page.get_pixmap(dpi=…)` به JPEG بده. تصویر بزرگ‌تر از ~۱ مگابایت با `413` رد می‌شود → نوارهای باریک (مثلاً ستون ردیف، ستون مبلغ) جدا رندر کن.
+۳. متن خوانده‌شده را در sidecar بنویس: `raw/files/<name>.md` (کنار همان PDF، نه در `raw/images/`).
+۴. `doclib.py add` روی sidecar بزن — PDF خام صفر تکه می‌ماند و **تنها نسخهٔ قابل‌جستجو sidecar است**.
+۵. صفحهٔ ویکی **هر دو** را ارجاع می‌دهد: `../../raw/files/<name>.pdf` و `../../raw/files/<name>.md`، و در صفحه می‌نویسد «اسکن بدون لایهٔ متن؛ رونویسی در sidecar».
+۶. **هر عدد را با جمع کنترل کن** (قاعدهٔ ۳ و قواعد `COLLECTION.md`) — خواندن تصویری خطا می‌دهد؛ جمع ردیف‌ها در برابر جمع اعلامی تنها سنجهٔ قابل‌اعتماد است. اختلاف → عدد را دوباره از نوار همان ستون بخوان، نه از حافظه.
+
+1. **Do not install OCR.** No OCR engine is needed; the model reads the page.
+2. Render pages to images and read them. `pymupdf` is not in the base env; build it once:
+   `PY="$(hermes pm environment pdf-pymupdf --requirement 'pymupdf>=1.26,<3' | tail -1)"`
+   then `page.get_pixmap(dpi=…)` per page to JPEG. Images over ~1 MB are rejected with `413` → render narrow strips (row-number column, amount column) separately.
+3. Write the reading to a sidecar: `raw/files/<name>.md` (beside the PDF, not in `raw/images/`).
+4. `doclib.py add` the sidecar — the raw PDF stays at zero chunks; **the sidecar is the only searchable copy**.
+5. The wiki page cites **both**: `../../raw/files/<name>.pdf` and `../../raw/files/<name>.md`, and states "scanned, no text layer; transcription in the sidecar".
+6. **Check every figure by summing it** (rule 3 and the collection's own `COLLECTION.md` rules) — image reading errs; rows vs the stated total is the only trustworthy test. On a gap, re-read that column's strip, never the memory of it.
 
 ## عکس / اسکرین‌شات — Images / Screenshots
 
@@ -154,6 +186,7 @@ Real bugs already fixed (do not regress)
 | 3 | DOCX خراب → `_docx_raw_xml()` / Corrupt DOCX → `_docx_raw_xml()` |
 | 4 | Groq 403 بدون UA → `-A "Mozilla/5.0..."` الزامی / Groq 403 without UA → `-A` required |
 | 5 | سقف ۲۵MB Groq → `ffmpeg` split / Groq 25 MB cap → `ffmpeg` split |
+| 6 | PDF اسکن‌شده → `0 تکه`، بدون sidecar در جستجو نیست / Scanned PDF → `0 تکه`; invisible to search without a sidecar |
 
 ## پاک‌سازی آرتیفکت تست
 

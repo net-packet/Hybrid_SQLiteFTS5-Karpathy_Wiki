@@ -710,7 +710,7 @@ When the user asks to check ingest steps across every file, run these nine check
 grep -rln "add.*wiki\|add.*صفحه" --include="*.md" . --exclude-dir=.git --exclude-dir=dist
 ```
 
-**۲. شمارش سرفصل‌ها در هر فایل جدا.** عددی که فایل دربارهٔ خودش می‌گوید را با تعداد واقعی مقایسه کن. مرجع رسمی جریان `wiki/layer3/Ingest-Workflow.md` است (۹ مرحله) — اگر فایل دیگری فهرست مراحل کامل دارد، آن یک نسخهٔ موازی است و باید حذف شود، نه همگام:
+**۲. شمارش سرفصل‌ها در هر فایل جدا.** عددی که فایل دربارهٔ خودش می‌گوید را با تعداد واقعی مقایسه کن. مرجع رسمی جریان `wiki/layer3/Ingest-Workflow.md` است (۱۰ مرحله) — اگر فایل دیگری فهرست مراحل کامل دارد، آن یک نسخهٔ موازی است و باید حذف شود، نه همگام:
 ```bash
 for f in wiki/layer3/Ingest-Workflow.md template/SKILL.md \
          template/references/ingest-procedures.md docs/guide/ingest.md docs/fa/guide/ingest.md; do
@@ -787,7 +787,7 @@ echo "installed: $(sed -n '/^## جریان ingest/,/^## پردازش انواع/
 grep -c 'show <file_id>' /tmp/probe/SKILL.md   # مرحلهٔ حیاتی که بی‌صدا حذف می‌شود
 ```
 
-**هم‌شماره بودن کافی نیست — محتوا را هم بسنج.** دو فهرست می‌توانند هر دو ۹ مرحله باشند و یکی `search`+`show` داشته باشد و دیگری «گزارش به کاربر» اضافه کرده باشد. مرحله‌ها را کنار هم بچین (`grep '^[0-9]\.'` روی هر دو) و تفاوت را نام ببر. مرحله‌ای که در مرجع هست و در قالب نیست، **حذف بی‌صدا** است؛ مرحله‌ای که در قالب هست و در مرجع نیست، **افزودهٔ محلی** است — دومی را از فهرست بیرون ببر (مثلاً «گزارش به کاربر» جای آن زیر فهرست است، نه مرحلهٔ ۸).
+**هم‌شماره بودن کافی نیست — محتوا را هم بسنج.** دو فهرست می‌توانند هر دو ۱۰ مرحله باشند و یکی `search`+`show` داشته باشد و دیگری «گزارش به کاربر» اضافه کرده باشد. مرحله‌ها را کنار هم بچین (`grep '^[0-9]\.'` روی هر دو) و تفاوت را نام ببر. مرحله‌ای که در مرجع هست و در قالب نیست، **حذف بی‌صدا** است؛ مرحله‌ای که در قالب هست و در مرجع نیست، **افزودهٔ محلی** است — دومی را از فهرست بیرون ببر (مثلاً «گزارش به کاربر» جای آن زیر فهرست است، نه مرحلهٔ ۸).
 **Matching counts is not enough — compare content.** Two lists can both have ten steps while one carries `search`+`show` and the other added "report to user". Lay them side by side and name the difference. A step in the reference but missing from the template is a **silent deletion**; a step in the template but not the reference is a **local addition** — move it out of the list (e.g. "report to user" belongs below the list, not as step 8).
 
 **قاعدهٔ همگام‌سازی دوطرفه است.** «هر تغییر در قالب → در زنده هم اعمال شود» نیمی از کار است؛ نیمهٔ دیگر: هر تغییر در زنده → همان جلسه در قالب. اگر فقط یک جهت را چک کنی، اسکیل زنده جلو می‌افتد و قالب عقب می‌ماند — و همان نسخهٔ عقب‌مانده است که نصب می‌شود.
