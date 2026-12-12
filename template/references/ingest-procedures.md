@@ -21,14 +21,14 @@ Complete ingest flow (10 steps)
 | 6 | ساخت صفحهٔ ویکی / Create wiki page | `wiki/sources/<short-english-name>.md` |
 | 7 | ایندکس صفحهٔ ویکی / Index wiki page | `doclib.py add <wiki-page-path> -c <coll>` — **حیاتی** |
 | 8 | لینک در `index.md` + `log.md` / Link in `index.md` + `log.md` | به صفحهٔ جدید لینک بده، وگرنه **یتیم** می‌شود |
-| 9 | **ارتقا / Promote** — موضوعاتی که با همین سند از آستانه گذشتند | بدون تأیید؛ `wiki/entities/` یا `wiki/concepts/` + بلوک `## منابع` |
+| 9 | **ارتقا و به‌روزرسانی / Promote and update** — موضوعاتی که این سند بخشی اختصاصی به آن‌ها داده، و موضوعاتی که صفحه دارند و واقعیت تازه گرفته‌اند | بدون تأیید؛ صفحهٔ تازه در `wiki/entities/`/`wiki/concepts/` یا گسترش صفحهٔ موجود + `## منابع` با ≥۱ لینک صفحهٔ منبع |
 | 10 | اجرای `lint` / Run `lint` | `doclib.py lint -c <coll>` — **صفر خطا** |
 
-**گام ۹ را با خروجی `lint` نسنج.** فهرست `[کاندید بدون صفحه]` فقط سلول‌های کوتاه جدول را می‌شمارد و **شاخهٔ «محوری در یک سند» را اصلاً نمی‌بیند** — سندی که موضوعش در عنوانش است و هیچ سلول تکراری ندارد، در آن فهرست غایب است. سنجیدن گام ۹ با آن فهرست = انجام‌ندادن گام ۹.
-**Do not evaluate step 9 from `lint` output.** The `[کاندید بدون صفحه]` list only counts short table cells and **cannot see the "central to one source" branch** — a document whose title names the topic, with no repeated cell, is absent from that list. Judging step 9 by that list is not performing step 9.
+**گام ۹ را با خروجی `lint` نسنج.** فهرست `[کاندید بدون صفحه]` فقط **سلول‌های کوتاه جدول** را می‌بیند و شرطش تکرار در **≥۲ صفحهٔ منبع** است — نه دروازهٔ ساخت. سندی که موضوعش را در یک بخش روایی آورده (نه در سلول جدول) در آن فهرست غایب است. سنجیدن گام ۹ با آن فهرست = انجام‌ندادن گام ۹.
+**Do not evaluate step 9 from `lint` output.** That list only sees **short table cells** repeated across **2+ source pages** — it is a hint, not the creation gate. A document that introduces a topic in a narrative section (not a table cell) is absent from it. Judging step 9 by that list is not performing step 9.
 
-**نوشتن «promote: هیچ» در `log.md` یک ادعاست، نه انجام کار.** تا وقتی هر دو شاخه (≥۲ منبع، محوری) جدا سنجیده نشده، این خط را ننویس.
-**Writing "promote: none" in `log.md` is a claim, not the work.** Do not write that line until both branches (≥2 sources, central) have been tested separately.
+**نوشتن «promote: هیچ» در `log.md` یک ادعاست، نه انجام کار.** تا وقتی هر سه آزمون (نام مشخص، واقعیت مشخص در سند، توان ۴۰ خط) جدا سنجیده نشده، این خط را ننویس. و اگر موضوعی صفحه داشت و واقعیت تازه گرفت، `updated:` هم در گزارش بیاید — نبودنش یعنی گام (ب) اجرا نشده.
+**Writing "promote: none" in `log.md` is a claim, not the work.** Do not write it until all three tests (specific name, concrete facts, 40 lines) have been checked. And if an existing page gained facts, report `updated:` too — its absence means step (b) was skipped.
 
 **مرحلهٔ ۷ تنها مرحله‌ای است که فراموش می‌شود.** صفحه روی دیسک هست و تمام‌شده به نظر می‌رسد، ولی تا ایندکس نشود `search` پیدایش نمی‌کند. `lint` هم هشدار نمی‌دهد — ساختار را چک می‌کند، نه قابل‌جستجو بودن را.
 

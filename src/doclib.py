@@ -296,7 +296,8 @@ def extract_user_reading(path: Path):
             fields[k.strip()] = v.strip()
     body = parts[2]
 
-    title = fields.get("book_title", path.stem)
+    is_note = path.name.startswith(NOTE_PREFIX)
+    title = fields.get("title" if is_note else "book_title", path.stem)
     author = fields.get("author", "—")
     out = []
     for m in re.finditer(
@@ -314,12 +315,17 @@ def extract_user_reading(path: Path):
             subject = sm.group(1).strip()
         if not quote:
             continue
-        piece = f"[{title} · {author} · ص {page} · q{int(num):03d}] {quote}"
+        if is_note:
+            piece = f"[{title} · یادداشت شخصی · {page} · q{int(num):03d}] {quote}"
+        else:
+            piece = f"[{title} · {author} · ص {page} · q{int(num):03d}] {quote}"
         if subject:
             piece += f" | موضوع: {subject}"
         page_val = int(re.sub(r"[^0-9]", "", page) or 0) or page
         out.append((page_val, piece))
-    return out or [(None, f"{title} — {author}")]
+    if out:
+        return out
+    return [(None, f"{title} — یادداشت شخصی" if is_note else f"{title} — {author}")]
 
 
 EXTRACTORS = {
@@ -387,7 +393,7 @@ def add_file(conn, path: Path, collection: str, verbose=True):
         return None
 
     rel = rel_path_of(path, collection)
-    if path.name.startswith(UR_PREFIX) and path.suffix.lower() == ".md":
+    if path.name.startswith((UR_PREFIX, NOTE_PREFIX)) and path.suffix.lower() == ".md":
         extractor = extract_user_reading
     else:
         extractor = EXTRACTORS[stype]
@@ -398,31 +404,63 @@ def add_file(conn, path: Path, collection: str, verbose=True):
         return None
 
     sha = sha256_of(path)
+    size = path.stat().st_size
+
+    def _write_chunks(fid):
+        """تکه‌های یک فایل را از نو می‌نویسد. تریگرهای chunks FTS را خودکار هم‌گام می‌کنند."""
+        conn.execute("DELETE FROM chunks WHERE file_id=?", (fid,))
+        idx = 0
+        for page, text in pages:
+            for piece in chunkify(text):
+                conn.execute(
+                    "INSERT INTO chunks (file_id, idx, page, text, fts_key) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (fid, idx, page, piece, match_fold(piece)),
+                )
+                idx += 1
+        conn.execute("UPDATE files SET n_chunks=? WHERE file_id=?", (idx, fid))
+        return idx
+
     existing = conn.execute(
-        "SELECT file_id FROM files WHERE collection=? AND sha256=?", (collection, sha)
+        "SELECT file_id, rel_path FROM files WHERE collection=? AND sha256=?", (collection, sha)
     ).fetchone()
     if existing:
+        fid, old_rel = existing[0], existing[1]
+        if old_rel != rel:  # محتوا همان است، مسیر عوض شده (تغییر نام/جابه‌جایی)
+            conn.execute(
+                "UPDATE files SET name=?, rel_path=? WHERE file_id=?", (path.name, rel, fid)
+            )
+            if verbose:
+                print(f"  ↻ {path.name} → مسیر به‌روز شد (id={fid})")
+            return fid
         if verbose:
-            print(f"  = از قبل هست: {path.name} (id={existing[0]})")
-        return existing[0]
+            print(f"  = از قبل هست: {path.name} (id={fid})")
+        return fid
+
+    prev = conn.execute(
+        "SELECT file_id FROM files WHERE collection=? AND rel_path=?", (collection, rel)
+    ).fetchone()
+
+    if prev:
+        # محتوا عوض شده — بازنویسی درجا. INSERT نمی‌زنیم چون rel_path یکتاست و
+        # IntegrityError کل دستهٔ در حال پردازش را نیمه‌کاره رها می‌کرد.
+        fid = prev[0]
+        conn.execute(
+            "UPDATE files SET name=?, source_type=?, size=?, sha256=? WHERE file_id=?",
+            (path.name, stype, size, sha, fid),
+        )
+        idx = _write_chunks(fid)
+        if verbose:
+            print(f"  ~ {path.name} → {idx} تکه (بازنویسی، id={fid})")
+        return fid
 
     cur = conn.execute(
         """INSERT INTO files (collection, name, rel_path, source_type, size, sha256)
            VALUES (?, ?, ?, ?, ?, ?)""",
-        (collection, path.name, rel, stype, path.stat().st_size, sha),
+        (collection, path.name, rel, stype, size, sha),
     )
     fid = cur.lastrowid
-
-    idx = 0
-    for page, text in pages:
-        for piece in chunkify(text):
-            conn.execute(
-                "INSERT INTO chunks (file_id, idx, page, text, fts_key) VALUES (?, ?, ?, ?, ?)",
-                (fid, idx, page, piece, match_fold(piece)),
-            )
-            idx += 1
-
-    conn.execute("UPDATE files SET n_chunks=? WHERE file_id=?", (idx, fid))
+    idx = _write_chunks(fid)
     if verbose:
         print(f"  + {path.name} → {idx} تکه (id={fid})")
     return fid
@@ -916,6 +954,7 @@ def cmd_lint(args):
             if len(ps) > 1:
                 issues.append((coll, "عنوان تکراری", f"«{t}»: {', '.join(ps)}"))
 
+
         # ۷. کاندید بدون صفحه (هشدار — هرگز خطا، هرگز ingest را نمی‌بندد)
         for name, n_src in _promotion_candidates(wiki_dir, pages):
             issues.append((coll, "کاندید بدون صفحه",
@@ -958,6 +997,12 @@ def cmd_lint(args):
 # ─────────────────────────────────────────────────────────────
 
 UR_PREFIX = "User-Reading-"
+NOTE_PREFIX = "User-Note-"
+# نگاشت نوع منبع زنده → (پیشوند فایل خام، پیشوند صفحه ویکی، کلید عنوان در frontmatter)
+LIVE_KINDS = {
+    "reading": (UR_PREFIX, "user-reading-", "book_title"),
+    "note":    (NOTE_PREFIX, "user-note-",    "title"),
+}
 
 
 def _parse_frontmatter(text: str):
@@ -977,13 +1022,23 @@ def _parse_frontmatter(text: str):
     return fields, body
 
 
-def _find_ur_file(collection: str, slug: str):
-    path = COLLECTIONS / collection / "raw" / "files" / f"{UR_PREFIX}{slug}.md"
+def _find_live_file(collection: str, slug: str, kind: str = "reading"):
+    prefix = LIVE_KINDS[kind][0]
+    path = COLLECTIONS / collection / "raw" / "files" / f"{prefix}{slug}.md"
     return path if path.exists() else None
 
 
+def _live_wiki_page(collection: str, slug: str, kind: str = "reading") -> Path:
+    wiki_prefix = LIVE_KINDS[kind][1]
+    return COLLECTIONS / collection / "wiki" / "sources" / f"{wiki_prefix}{slug}.md"
+
+
+def _find_ur_file(collection: str, slug: str):
+    return _find_live_file(collection, slug, "reading")
+
+
 def _ur_wiki_page(collection: str, slug: str) -> Path:
-    return COLLECTIONS / collection / "wiki" / "sources" / f"user-reading-{slug}.md"
+    return _live_wiki_page(collection, slug, "reading")
 
 
 def _ur_quotes(body: str):
@@ -1023,8 +1078,9 @@ def _ur_quotes(body: str):
     return quotes
 
 
-def _ur_render_wiki(slug: str, fields: dict, quotes: list) -> str:
-    title = fields.get("book_title", slug)
+def _ur_render_wiki(slug: str, fields: dict, quotes: list, kind: str = "reading") -> str:
+    raw_prefix, _wiki_prefix, title_key = LIVE_KINDS[kind]
+    title = fields.get(title_key, slug)
     lang = fields.get("lang", "fa")
     active = [q for q in quotes if q["status"] != "cancelled"]
     cancelled = [q for q in quotes if q["status"] == "cancelled"]
@@ -1033,26 +1089,41 @@ def _ur_render_wiki(slug: str, fields: dict, quotes: list) -> str:
         digits = re.sub(r"[^0-9]", "", q["page"])
         return int(digits) if digits else 10**9
 
-    out = [f"# کتاب: {title}", "",
-           f"> منبع زنده — در حال خواندن. نویسنده: {fields.get('author', '—')} · "
-           f"سال: {fields.get('year', '—')} · زبان: {lang}",
-           f"> فایل خام: [raw/files/{UR_PREFIX}{slug}.md]"
-           f"(../../raw/files/{UR_PREFIX}{slug}.md) · append-only",
-           "", f"## نمای ۱ — به ترتیب افزودن / In reading order", ""]
+    if kind == "reading":
+        heading = f"# کتاب: {title}"
+        subtitle = (f"> منبع زنده — در حال خواندن. نویسنده: {fields.get('author', '—')} · "
+                    f"سال: {fields.get('year', '—')} · زبان: {lang}")
+        order_label = "به ترتیب افزودن / In reading order"
+        order_prefix = "ص "
+        second_label = "به ترتیب صفحه / By page"
+        second_prefix = "ص "
+    else:
+        heading = f"# یادداشت شخصی: {title}"
+        subtitle = f"> یادداشت شخصی — append-only. زبان: {lang}"
+        order_label = "به ترتیب افزودن / In order added"
+        order_prefix = ""
+        second_label = "به ترتیب تاریخ / By date"
+        second_prefix = ""
+
+    out = [heading, "", subtitle,
+           f"> فایل خام: [raw/files/{raw_prefix}{slug}.md]"
+           f"(../../raw/files/{raw_prefix}{slug}.md) · append-only",
+           "", f"## نمای ۱ — {order_label}", ""]
     if active:
         for q in sorted(active, key=lambda x: x["num"]):
             subj = f" · {q['topic']}" if q["topic"] else ""
-            out.append(f"- {q['qid']} · ص {q['page']}{subj}")
+            out.append(f"- {q['qid']}{(' · ' + order_prefix + q['page']) if order_prefix else ''}{subj}")
     else:
         out.append("_(هنوز نقل‌قولی ثبت نشده)_")
 
-    out += ["", "## نمای ۲ — به ترتیب صفحه / By page", ""]
-    if active:
-        for q in sorted(active, key=page_key):
-            subj = f" · {q['topic']}" if q["topic"] else ""
-            out.append(f"- ص {q['page']} · {q['qid']}{subj}")
-    else:
-        out.append("_(خالی)_")
+    if kind == "reading":
+        out += ["", f"## نمای ۲ — {second_label}", ""]
+        if active:
+            for q in sorted(active, key=page_key):
+                subj = f" · {q['topic']}" if q["topic"] else ""
+                out.append(f"- ص {q['page']} · {q['qid']}{subj}")
+        else:
+            out.append("_(خالی)_")
 
     topics = sorted({q["topic"] for q in active if q["topic"]})
     out += ["", "## موضوعات پوشش‌داده‌شده / Topics covered", ""]
@@ -1066,25 +1137,25 @@ def _ur_render_wiki(slug: str, fields: dict, quotes: list) -> str:
     if cancelled:
         out += ["", "## لغو‌شده / Cancelled", ""]
         for q in sorted(cancelled, key=lambda x: x["num"]):
-            out.append(f"- ~~{q['qid']}~~ ص {q['page']}")
+            out.append(f"- ~~{q['qid']}~~ {('ص ' + q['page']) if kind == 'reading' else q['page']}")
 
     out += ["", "## منابع / Sources", "",
-            f"- [raw/files/{UR_PREFIX}{slug}.md]"
-            f"(../../raw/files/{UR_PREFIX}{slug}.md) — {len(active)} نقل‌قول", ""]
+            f"- [raw/files/{raw_prefix}{slug}.md]"
+            f"(../../raw/files/{raw_prefix}{slug}.md) — {len(active)} نقل‌قول", ""]
     return "\n".join(out)
 
 
-def _ur_sync(collection: str, slug: str, verbose=True):
+def _ur_sync(collection: str, slug: str, verbose=True, kind: str = "reading"):
     """ایندکس مجدد فایل خام + بازتولید صفحه ویکی + ایندکس آن."""
-    raw = _find_ur_file(collection, slug)
+    raw = _find_live_file(collection, slug, kind)
     if not raw:
-        print(f"✗ فایل منبع پیدا نشد: {UR_PREFIX}{slug}.md")
+        print(f"✗ فایل منبع پیدا نشد: {LIVE_KINDS[kind][0]}{slug}.md")
         return 1
     fields, body = _parse_frontmatter(raw.read_text(encoding="utf-8"))
     quotes = _ur_quotes(body)
 
     conn = db()
-    page = _ur_wiki_page(collection, slug)
+    page = _live_wiki_page(collection, slug, kind)
     for target in (raw, page):
         rec = conn.execute(
             "SELECT file_id FROM files WHERE collection=? AND name=?",
@@ -1103,7 +1174,7 @@ def _ur_sync(collection: str, slug: str, verbose=True):
     cmd_add(a)
 
     page.parent.mkdir(parents=True, exist_ok=True)
-    page.write_text(_ur_render_wiki(slug, fields, quotes), encoding="utf-8")
+    page.write_text(_ur_render_wiki(slug, fields, quotes, kind), encoding="utf-8")
 
     a2 = _A()
     a2.path = str(page)
@@ -1114,20 +1185,27 @@ def _ur_sync(collection: str, slug: str, verbose=True):
         active = len([q for q in quotes if q["status"] != "cancelled"])
         print(f"  ↻ ویکی بازتولید شد: {page.relative_to(COLLECTIONS / collection)} ({active} نقل‌قول)")
 
-    _ur_index_ensure(collection, slug, fields, len([q for q in quotes if q["status"] != "cancelled"]))
+    _ur_index_ensure(collection, slug, fields,
+                     len([q for q in quotes if q["status"] != "cancelled"]), kind)
     return 0
 
 
-def _ur_index_ensure(collection: str, slug: str, fields: dict, n_quotes: int):
+def _ur_index_ensure(collection: str, slug: str, fields: dict, n_quotes: int,
+                     kind: str = "reading"):
     """اطمینان از حضور صفحه در index.md مجموعه — هم جدول، هم فهرست بولت."""
     index = COLLECTIONS / collection / "wiki" / "index.md"
     if not index.exists():
         return
-    link = f"sources/user-reading-{slug}.md"
+    link = f"sources/{LIVE_KINDS[kind][1]}{slug}.md"
     text = index.read_text(encoding="utf-8")
-    title = fields.get("book_title", slug)
+    title = fields.get(LIVE_KINDS[kind][2], slug)
     author = fields.get("author", "—")
-    bullet = f"- [{title}]({link}) — منبع زنده، {n_quotes} نقل‌قول · {author}"
+    if kind == "reading":
+        bullet = f"- [{title}]({link}) — منبع زنده، {n_quotes} نقل‌قول · {author}"
+        row_kind = "منبع زنده (user-reading)"
+    else:
+        bullet = f"- [{title}]({link}) — یادداشت شخصی، {n_quotes} نقل‌قول"
+        row_kind = "یادداشت شخصی (user-note)"
     today = datetime.date.today().isoformat()
 
     lines = text.splitlines()
@@ -1148,7 +1226,7 @@ def _ur_index_ensure(collection: str, slug: str, fields: dict, n_quotes: int):
             m = re.match(r"\|\s*(\d+)\s*\|", ln.strip())
             if m:
                 next_n = max(next_n, int(m.group(1)) + 1)
-        new_row = (f"| {next_n} | {title} | منبع زنده (user-reading) | {today} "
+        new_row = (f"| {next_n} | {title} | {row_kind} | {today} "
                    f"| [{slug}]({link}) |")
 
         replaced = False
@@ -1247,6 +1325,80 @@ def cmd_user_reading_add_quote(args):
     raw.write_text(new_text, encoding="utf-8")
     print(f"+ {qid} ص {args.page} به {raw.name} اضافه شد")
     return _ur_sync(collection, slug)
+
+
+def cmd_note_new(args):
+    collection, slug = args.collection, args.slug
+    coll_dir = COLLECTIONS / collection
+    if not coll_dir.exists():
+        print(f"مجموعه «{collection}» وجود ندارد.")
+        return 1
+    if _find_live_file(collection, slug, "note"):
+        print(f"✗ از قبل هست: {NOTE_PREFIX}{slug}.md — برای افزودن از note-add استفاده کن.")
+        return 1
+
+    raw = coll_dir / "raw" / "files" / f"{NOTE_PREFIX}{slug}.md"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+
+    fields = {
+        "source_type": "user-note",
+        "mutable": "append-only",
+        "title": args.title,
+        "lang": args.lang or "fa",
+        "collection": collection,
+        "started": args.started or datetime.date.today().isoformat(),
+    }
+    fm = "\n".join(f"{k}: {v}" for k, v in fields.items())
+    raw.write_text(f"---\n{fm}\n---\n\n# {args.title}\n", encoding="utf-8")
+    print(f"+ دفتر یادداشت ساخته شد: {raw.relative_to(coll_dir)}")
+    return _ur_sync(collection, slug, kind="note")
+
+
+def cmd_note_add(args):
+    collection, slug = args.collection, args.slug
+    raw = _find_live_file(collection, slug, "note")
+    if not raw:
+        print(f"✗ دفتر یادداشت نیست: {NOTE_PREFIX}{slug}.md — اول note-new بزن.")
+        return 1
+
+    text = raw.read_text(encoding="utf-8")
+    fields, body = _parse_frontmatter(text)
+    quotes = _ur_quotes(body)
+    nxt = max([q["num"] for q in quotes], default=0) + 1
+    qid = f"q{nxt:03d}"
+    today = datetime.date.today().isoformat()
+
+    block = [f"## {qid} — {today}", f"> {args.quote}", ""]
+    if args.topic:
+        block.append(f"**موضوع:** {args.topic}")
+    if args.note:
+        block.append(f"**یادداشت:** {args.note}")
+    block += [f"**افزوده:** {today}", ""]
+
+    new_text = text.rstrip() + "\n\n" + "\n".join(block)
+    raw.write_text(new_text, encoding="utf-8")
+    print(f"+ {qid} ({today}) به {raw.name} اضافه شد")
+    return _ur_sync(collection, slug, kind="note")
+
+
+def cmd_note_list(args):
+    found = False
+    for coll_dir in sorted(COLLECTIONS.iterdir()) if COLLECTIONS.exists() else []:
+        if not coll_dir.is_dir():
+            continue
+        raw_files = coll_dir / "raw" / "files"
+        if not raw_files.exists():
+            continue
+        for p in sorted(raw_files.glob(f"{NOTE_PREFIX}*.md")):
+            fields, body = _parse_frontmatter(p.read_text(encoding="utf-8"))
+            quotes = _ur_quotes(body)
+            active = len([q for q in quotes if q["status"] != "cancelled"])
+            found = True
+            print(f"  {coll_dir.name:22s} {p.stem:42s} {active:3d} یادداشت  "
+                  f"{fields.get('title', '?')}")
+    if not found:
+        print("هیچ دفتر یادداشتی وجود ندارد.")
+    return 0
 
 
 def cmd_user_reading_list(args):
@@ -1368,6 +1520,25 @@ def main():
 
     p = sub.add_parser("ur-list", help="فهرست کتاب‌های در حال مطالعه")
     p.set_defaults(func=cmd_user_reading_list)
+
+    p = sub.add_parser("note-new", help="ساخت دفتر یادداشت شخصی جدید در یک مجموعه")
+    p.add_argument("slug", help="slug انگلیسی، مثلاً maintenance-notes")
+    p.add_argument("--title", required=True, help="عنوان دفتر یادداشت")
+    p.add_argument("--lang", default="fa")
+    p.add_argument("--started", help="تاریخ شروع (YYYY-MM-DD)")
+    p.add_argument("--collection", "-c", required=True)
+    p.set_defaults(func=cmd_note_new)
+
+    p = sub.add_parser("note-add", help="افزودن یادداشت شخصی به دفتر")
+    p.add_argument("slug")
+    p.add_argument("--quote", "-q", required=True, help="متن یادداشت")
+    p.add_argument("--topic", "-t", help="موضوع")
+    p.add_argument("--note", "-n", help="یادداشت تکمیلی")
+    p.add_argument("--collection", "-c", required=True)
+    p.set_defaults(func=cmd_note_add)
+
+    p = sub.add_parser("note-list", help="فهرست دفترهای یادداشت شخصی")
+    p.set_defaults(func=cmd_note_list)
 
     args = ap.parse_args()
     sys.exit(args.func(args))

@@ -60,14 +60,19 @@ Before creating a new `wiki/` page, search if one exists for that topic. If yes,
 `sources/` همیشه ساخته می‌شود (یک صفحه per منبع).
 `sources/` always created (one page per source).
 
-`entities/` و `concepts/` وقتی ساخته می‌شوند که موضوع **≥۲ منبع مستقل** داشته باشد، **یا** در یک منبع «محوری» باشد. دو ردیف در یک شیت = یک منبع، نه دو.
-`entities/` and `concepts/` are created when a topic has **≥2 independent sources**, **or** is "central" to one source. Two rows in one sheet = one source, not two.
+`entities/` و `concepts/` وقتی ساخته می‌شوند که سند به موضوع **بخشی اختصاصی** داده باشد — بخش، جدول یا ردیفی با عدد، تاریخ، تعهد یا شرط — **یا** موضوع در **عنوان** سند باشد، **یا** سند تمام‌وکمال دربارهٔ آن باشد. **تعداد منابع، شرط ساخت نیست.**
+A topic page is created when the source devotes **a dedicated section** to the topic — a block, table or row carrying numbers, dates, terms or conditions — **or** the topic is in the **title**, **or** the document is **wholly about** it. **The number of sources is not a creation condition.**
 
-**«محوری» یعنی / "Central" means:** موضوع در **عنوان** سند آمده، یا سند **تماموکمال** دربارهٔ آن است. «چند بار نامش در یک فایل آمده» محوری نیست.
-The topic is in the document's **title**, or the document is **wholly about** it. "Named a few times inside one file" is not central.
+**آزمون سه‌جزئی / Three-part test — هر سه لازم:**
+۱. **نام مشخص** دارد: اسم خاص، سازمان، تجهیز مدل‌دار، فرایند نام‌برده، شاخص. «تأخیرات» نه؛ «جریمهٔ تأخیر موضوع ۲۳ الحاقیه» آره.
+۲. **سند درباره‌اش واقعیت مشخص دارد** — عدد، تاریخ، تعهد، طرف قرارداد، شرط — نه فقط نام در یک ردیف خالی.
+۳. **۴۰ خط با ۲ تا ۵ بخش واقعی می‌شود.** اگر نمی‌شود، یک خط در صفحهٔ منبع می‌ماند و صفحه نمی‌گیرد. این تنها ترمز تورم است و بیشترین کار را می‌کند.
+1. **A specific name** — proper noun, organisation, model number, named process or index. "Delays" no; "late-penalty clause 23" yes.
+2. **The source holds concrete facts about it** — numbers, dates, commitments, counterparties — not just a name in a cell.
+3. **It filled 40 lines in 2–5 real sections.** If not, it stays a line in the source page. This is the anti-sprawl brake and it does most of the work.
 
-**بدون تأیید قبلی / No prior approval:** ساخت و به‌روزرسانی این دو پوشه **بدون تأیید کاربر** انجام می‌شود؛ محتوا را مدل تعیین می‌کند. جای دروازهٔ تأیید را سه چیز می‌گیرد: (۱) آستانهٔ بالا، (۲) بلوک `## منابع` با ≥۲ لینک صفحهٔ منبع و استناد هر ادعا، (۳) قاعدهٔ ۳ — گسترش بده، نساز. بازبینی **پس‌ازواقع** است: خود صفحه و بلوک `## منابع`اش را بخوان؛ غلط بود، پاکش کن یا بازنویسی کن — `raw/` تغییرناپذیر و صفحه فقط نمای مشتق‌شده از `sources/` است، پس چیزی از دست نمی‌رود. «قابل برگشت» یعنی همین، نه وجود git.
-Creating and updating these two directories happens **without user approval**; the model decides the content. Three things replace the approval gate: (1) the threshold above, (2) a `## منابع` block with ≥2 source-page links and a citation per claim, (3) rule 3 — extend, don't create. Review is **post-hoc**: read the page and its `## منابع` block; if it is wrong, delete or rewrite it. `raw/` is immutable and the page is only a derived view of `sources/`, so nothing is lost — that is what reversible means here, and it does not depend on version control.
+**بدون تأیید قبلی / No prior approval:** ساخت و به‌روزرسانی این دو پوشه **بدون تأیید کاربر** انجام می‌شود؛ محتوا را مدل تعیین می‌کند. جای دروازهٔ تأیید را سه چیز می‌گیرد: (۱) آزمون سه‌جزئی بالا، (۲) بلوک `## منابع` با ≥۱ لینک صفحهٔ منبع و استناد هر ادعا، (۳) قاعدهٔ ۳ — گسترش بده، نساز. بازبینی **پس‌ازواقع** است: خود صفحه و بلوک `## منابع`اش را بخوان؛ غلط بود، پاکش کن یا بازنویسی کن — `raw/` تغییرناپذیر و صفحه فقط نمای مشتق‌شده از `sources/` است، پس چیزی از دست نمی‌رود. «قابل برگشت» یعنی همین، نه وجود git.
+Creating and updating these two directories happens **without user approval**; the model decides the content. Three things replace the approval gate: (1) the three-part test above, (2) a `## منابع` block with ≥1 source-page link and a citation per claim, (3) rule 3 — extend, don't create. Review is **post-hoc**: read the page and its `## منابع` block; if it is wrong, delete or rewrite it. `raw/` is immutable and the page is only a derived view of `sources/`, so nothing is lost — that is what reversible means here, and it does not depend on version control.
 
 **زمان ارتقا / When it happens:** ارتقا در گام ۹ همین ingest رخ می‌دهد. کاندیدهای قدیمی در ingest بعدی همان مجموعه ارتقا می‌یابند — sweep جداگانه و backfill خودکار وجود ندارد؛ `lint` فقط فهرستشان را نشان می‌دهد.
 
@@ -152,12 +157,12 @@ The contract above governs `sources/`. These two directories use **a fixed frame
 
 (بدنه — ۲ تا ۵ بخش با نام موضوعی)
 
-## منابع / Sources                   ← ≥۲ لینک صفحهٔ منبع
+## منابع / Sources                   ← ≥۱ لینک صفحهٔ منبع
 ## مرتبط / Related                   ← ≥۱ لینک
 ```
 
-**۱. `## منابع` باید به صفحهٔ منبع لینک بدهد، نه فقط به فایل خام.** مسیر از محل فایل: `../sources/<slug>.md`. لینک به `../../raw/...` مجاز است ولی **جای صفحهٔ منبع را نمی‌گیرد** — صفحهٔ موضوعی از صفحات منبع ساخته می‌شود، نه از خام؛ زنجیرهٔ استناد باید نشکند.
-**`## Sources` must link source pages, not only raw files.** A raw link is allowed but does not substitute: a topic page is built from source pages, so the citation chain stays unbroken.
+**۱. `## منابع` باید به صفحهٔ منبع لینک بدهد، نه فقط به فایل خام.** مسیر از محل فایل: `../sources/<slug>.md`. لینک به `../../raw/...` مجاز است ولی **جای صفحهٔ منبع را نمی‌گیرد** — صفحهٔ موضوعی از صفحات منبع ساخته می‌شود، نه از خام؛ زنجیرهٔ استناد باید نشکند. تعداد لینک از تعداد منبع پیروی می‌کند، نه از یک آستانه: یک سند → یک لینک، دو سند → دو لینک.
+**`## Sources` must link source pages, not only raw files.** A raw link is allowed but does not substitute: a topic page is built from source pages, so the citation chain stays unbroken. The link count follows the source count, not a threshold: one source → one link, two sources → two links.
 
 **۲. بدنه آزاد است، ولی نه بی‌شکل.** ۲ تا ۵ بخش با نام موضوعی (نه `## محتوا`). برای entity معمولاً: جدول واقعیت‌های تاریخ‌دار، روابط، سابقه. برای concept معمولاً: تعریف، ساختار/اجزا، قواعد.
 **The body is free but not shapeless.** 2–5 topic-named sections (never `## محتوا`). Entity: a dated facts table, relationships, history. Concept: definition, structure, rules.

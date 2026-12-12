@@ -119,7 +119,7 @@ page in either directory:
 - [other page](y.md)
 ```
 
-- `## منابع` links **source pages**, at least two. A `../../raw/...` link is
+- `## منابع` links **source pages** — one is enough when one source discusses the topic, and as many as exist otherwise. A `../../raw/...` link is
   allowed on top, never instead.
 - No frontmatter. Metadata lives in `index.db` and `log.md`; a YAML block on the
   page would have no consumer here.

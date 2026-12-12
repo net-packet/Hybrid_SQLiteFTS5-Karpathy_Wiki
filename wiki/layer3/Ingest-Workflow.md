@@ -15,7 +15,7 @@ this one; if something disagrees with this page, this page wins.
 | 6 | write `wiki/sources/<slug>.md` with citations | human or agent |
 | 7 | **`doclib.py add <wiki page> -c <collection>`** | one command — **do not skip** |
 | 8 | register in `wiki/index.md` and `wiki/log.md` | two line edits |
-| 9 | **promote** topics this source pushed over the threshold | write pages — **no approval** |
+| 9 | **promote and update** — topics this source treats as subjects; existing pages it adds facts to | write or extend pages — **no approval** |
 | 10 | `doclib.py lint -c <collection>` | one command |
 
 Step 7 is the one that gets forgotten. The page exists on disk and looks
@@ -141,32 +141,44 @@ One line in `collections/office-works/wiki/log.md`:
 | 2026-11-24 | ingest | contract-1405.pdf → 14 chunks |
 ```
 
-### Step 9 — promote what crossed the threshold
+### Step 9 — promote and update
 
-A source almost never earns an entity or concept page *by itself*. It works by
-pushing an already-repeated topic over the line:
+One document is enough to earn an entity or concept page — a real source is
+rarely about a single thing. What decides is how the source *treats* the topic,
+not how many sources mention it:
 
 ```
-only 1 source, not central   →  sources/ page only
-2+ independent sources       →  entities/ or concepts/ page
-central to 1 source          →  entities/ or concepts/ page
+named, with numbers/terms, in its own section   →  entities/ or concepts/ page
+named in passing, one cell, nothing behind it   →  sources/ page only
+already has a page, new facts in this source    →  update that page
 ```
 
-"Central" has a test: the topic is in the document's **title**, or the document
-is **wholly about** it. Named a few times inside one file is not central. Two
-rows in one spreadsheet are still one source.
+The three-part test: **a specific name**, **concrete facts in the source**
+(numbers, dates, commitments, counterparties), and **enough substance for 40
+lines in 2–5 real sections**. A topic that cannot fill a page stays a line in
+the source page. Source count is not a creation condition — it only decides how
+many source pages the `## منابع` block links (one is enough). Two rows in one
+spreadsheet are still one source, which now just means one link.
+
+Both halves run here, and both are silent:
+
+- **(a) Create** for topics this source treats as subjects.
+- **(b) Update** for topics that already have a page — add the new figure, date
+  or clause to the right section and link the new source page. Contradicting
+  figures are recorded side by side with source and date; nothing is silently
+  overwritten.
 
 **No approval step here.** That is deliberate: promotion adds no new facts — it
 consolidates facts already cited in `sources/` — and it is reversible without
 version control: `raw/` is immutable and the page is a derived view, so a wrong
 page is deleted and re-derived from `sources/`. Review therefore happens after
 the fact — read the page and its `## منابع` block — rather than before the
-write. What holds the line instead is the threshold, the citation requirement,
-and rule 3.
+write. What holds the line instead is the three-part test, the citation
+requirement, and rule 3.
 
-Create the page, give it a `## منابع` block
-linking the 2+ source pages it draws on, add a row in `index.md`, then index the
-directory (directories are not restricted to `raw/`):
+Create the page, give it a `## منابع` block linking every source page it draws
+on (one is enough), add a row in `index.md`, then index the directory
+(directories are not restricted to `raw/`):
 
 ```bash
 python3 ~/archive/doclib.py add ~/archive/collections/office-works/wiki/entities/
@@ -338,7 +350,7 @@ finished, and `search` cannot find it.
 ### 7 — register, promote, and lint
 
 One row in `wiki/index.md`, one in `wiki/log.md`, promote whatever this article
-pushed over the threshold (step 9), then:
+treats as subjects (step 9), then:
 
 ```bash
 python3 ~/archive/doclib.py lint -c office-works
@@ -380,7 +392,7 @@ python3 ~/archive/doclib.py show <file_id>          # read the chunk you will ci
 # write wiki/sources/file.md
 python3 ~/archive/doclib.py add ~/archive/collections/office-works/wiki/sources/file.md -c office-works
 # update wiki/index.md and wiki/log.md
-# promote any topic this source pushed over the threshold (step 9)
+# promote/update the topics this source treats as subjects (step 9)
 python3 ~/archive/doclib.py lint -c office-works
 ```
 
