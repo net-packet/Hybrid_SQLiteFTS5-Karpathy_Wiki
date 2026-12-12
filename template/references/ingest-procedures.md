@@ -82,6 +82,9 @@ python3 /opt/data/documents/doclib.py add "collections/<coll>/raw/files/doc.pdf"
 4. `doclib.py add` the sidecar — the raw PDF stays at zero chunks; **the sidecar is the only searchable copy**.
 5. The wiki page cites **both**: `../../raw/files/<name>.pdf` and `../../raw/files/<name>.md`, and states "scanned, no text layer; transcription in the sidecar".
 6. **Check every figure by summing it** (rule 3 and the collection's own `COLLECTION.md` rules) — image reading errs; rows vs the stated total is the only trustworthy test. On a gap, re-read that column's strip, never the memory of it.
+7. **Render the amount column as its own narrow strip and count its values.** Overlapping crops double-count the row sitting in the overlap: if the sum **exceeds** the stated total by exactly one row's value, that row was read twice, not lost. Compare the strip's value count with the number of item rows before trusting any transcription.
+8. **Row numbers in scanned contract tables are often not contiguous** (a number missing where a row was deleted upstream, totals numbered after it). Do not "fix" the numbering and do not treat a gap as a dropped row — prove completeness by the sum, then record the gap in `## تناقض‌های داخلی`.
+9. **Ask the vision model for the column only** ("فقط اعداد را بنویس، هیچ توضیحی نده"). Left to describe the page it returns long reasoning and may invent rows; a column-only prompt returns a clean list you can diff against the sum.
 
 ## عکس / اسکرین‌شات — Images / Screenshots
 
@@ -187,6 +190,24 @@ Real bugs already fixed (do not regress)
 | 4 | Groq 403 بدون UA → `-A "Mozilla/5.0..."` الزامی / Groq 403 without UA → `-A` required |
 | 5 | سقف ۲۵MB Groq → `ffmpeg` split / Groq 25 MB cap → `ffmpeg` split |
 | 6 | PDF اسکن‌شده → `0 تکه`، بدون sidecar در جستجو نیست / Scanned PDF → `0 تکه`; invisible to search without a sidecar |
+
+## لغو یک ingest / Undoing an ingest
+
+کاربر گفت «این فایل را حذف کن تا از اول بفرستم» → شش جا باید برگردد، وگرنه نسخهٔ بعدی یا تکراری رد می‌شود یا صفحهٔ قدیمی در جستجو می‌ماند.
+User says "delete this file so I can resend it" → six places must be reverted, or the resend is deduped away or the old page keeps answering searches.
+
+۱. `doclib.py rm <id>` برای **هر سه** ردیف: فایل خام، sidecar، صفحهٔ ویکی.
+۲. حذف فایل خام، sidecar، و صفحهٔ `wiki/sources/<slug>.md`.
+۳. اگر در گام ۹ صفحهٔ `entities/`/`concepts/` ساخته شد، آن‌ها هم حذف شوند (و ردیف‌هایشان با `rm`).
+۴. خط لینک از `wiki/index.md`.
+۵. کل ورودی از `wiki/log.md` (از `---` قبل از عنوان تا انتهای همان ورودی).
+۶. تأیید با شاهد: `search "<کلیدواژهٔ سند>"` باید خالی شود، `grep <slug> index.md` صفر، `select count(*) from files where rel_path like '%<slug>%'` صفر، و `lint` بدون خط یتیم.
+
+**`rm` فقط ردیف ایندکس را می‌برد؛ فایل خام می‌ماند** — حذف فایل جداگانه است. بعد از حذف کامل، `sha256` قبلی در ایندکس نیست و ارسال دوبارهٔ همان فایل رد نمی‌شود.
+**`rm` deletes only the index row; the raw file survives** — deleting files is a separate step. Once the row is gone the old `sha256` is no longer in the index, so resending the identical file is not deduped.
+
+اگر نسخهٔ **اصلاح‌شده** است (نه همان فایل)، این مسیر غلط است — قاعدهٔ ۷ج: نام تازه `-v2`، نسخهٔ قبلی در `raw/` می‌ماند، صفحه بازنویسی می‌شود.
+If the incoming file is a **corrected** version, this path is wrong — rule 7c: new `-v2` name, old version stays in `raw/`, page rewritten.
 
 ## پاک‌سازی آرتیفکت تست
 

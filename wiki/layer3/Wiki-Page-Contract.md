@@ -94,6 +94,63 @@ Different contract — no `منبع` line, because it synthesises:
 A concept page cites **pages**, not raw files — and those pages cite raw files.
 The chain stays unbroken.
 
+`## وضعیت دانش` — what we know, what we do not, and where the sources disagree —
+is recommended on a concept page. Without it the page reads as more complete
+than it is.
+
+## The frame both share
+
+`entities/` and `concepts/` are not free-form. Five parts are mandatory on every
+page in either directory:
+
+```markdown
+# canonical name (or concept title)
+> one line — the same line appears in index.md
+
+## خلاصه
+3–6 lines: what or who, why it matters, the numbers that matter
+
+(2–5 topic-named sections — never `## محتوا`)
+
+## منابع
+- [source page](../sources/x.md)
+
+## مرتبط
+- [other page](y.md)
+```
+
+- `## منابع` links **source pages**, at least two. A `../../raw/...` link is
+  allowed on top, never instead.
+- No frontmatter. Metadata lives in `index.db` and `log.md`; a YAML block on the
+  page would have no consumer here.
+- Slug stays English kebab-case; the Persian title lives in the H1.
+- 40–120 lines. Over 200 → split into a dedicated page and link it.
+
+## What an `entities/` page looks like
+
+```markdown
+# شرکت توسعه و سرمایه‌گذاری آسه تک
+
+> پیمانکار نگهداشت ۶۰ آسانسور و ۱۲۶ پله برقی خطوط مترو
+
+## خلاصه
+...
+
+## جدول پیمان‌ها
+
+| سند | نقش | مبلغ (ریال) | مدت |
+|---|---|---:|---|
+| [برآورد ۱۴۰۵](../sources/monthly-payment-report-1405.md) | نگهداشت ناوگان | 553,304,414,866 | ۲۴ ماه |
+
+## نام‌ها و املای دیگر
+- «توسعه آسیا» — همان پیمانکار در گزارش ۱۴۰۴؛ تطبیق از تعداد ناوگان، نه تصریح سند.
+```
+
+`## نام‌ها و املای دیگر` is mandatory as soon as the entity has more than one
+surface form, with one sentence on what the match rests on. There is no entity
+ID, and search does not merge «توسعه آسیا» with «آسه تک» — each form has to be
+searched separately and recorded on the page.
+
 ## The check
 
 ```bash

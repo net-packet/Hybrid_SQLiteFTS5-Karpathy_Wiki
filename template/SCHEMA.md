@@ -66,8 +66,8 @@ Before creating a new `wiki/` page, search if one exists for that topic. If yes,
 **«محوری» یعنی / "Central" means:** موضوع در **عنوان** سند آمده، یا سند **تماموکمال** دربارهٔ آن است. «چند بار نامش در یک فایل آمده» محوری نیست.
 The topic is in the document's **title**, or the document is **wholly about** it. "Named a few times inside one file" is not central.
 
-**بدون تأیید قبلی / No prior approval:** ساخت و به‌روزرسانی این دو پوشه **بدون تأیید کاربر** انجام می‌شود؛ محتوا را مدل تعیین می‌کند. جای دروازهٔ تأیید را سه چیز می‌گیرد: (۱) آستانهٔ بالا، (۲) بلوک `## منابع` با ≥۲ لینک صفحهٔ منبع و استناد هر ادعا، (۳) قاعدهٔ ۳ — گسترش بده، نساز. بازبینی **پس‌ازواقع** است (`git show`)، نه پیش‌ازنوشتن.
-Creating and updating these two directories happens **without user approval**; the model decides the content. Three things replace the approval gate: (1) the threshold above, (2) a `## منابع` block with ≥2 source-page links and a citation per claim, (3) rule 3 — extend, don't create. Review is **post-hoc** (`git show`), not pre-write.
+**بدون تأیید قبلی / No prior approval:** ساخت و به‌روزرسانی این دو پوشه **بدون تأیید کاربر** انجام می‌شود؛ محتوا را مدل تعیین می‌کند. جای دروازهٔ تأیید را سه چیز می‌گیرد: (۱) آستانهٔ بالا، (۲) بلوک `## منابع` با ≥۲ لینک صفحهٔ منبع و استناد هر ادعا، (۳) قاعدهٔ ۳ — گسترش بده، نساز. بازبینی **پس‌ازواقع** است: خود صفحه و بلوک `## منابع`اش را بخوان؛ غلط بود، پاکش کن یا بازنویسی کن — `raw/` تغییرناپذیر و صفحه فقط نمای مشتق‌شده از `sources/` است، پس چیزی از دست نمی‌رود. «قابل برگشت» یعنی همین، نه وجود git.
+Creating and updating these two directories happens **without user approval**; the model decides the content. Three things replace the approval gate: (1) the threshold above, (2) a `## منابع` block with ≥2 source-page links and a citation per claim, (3) rule 3 — extend, don't create. Review is **post-hoc**: read the page and its `## منابع` block; if it is wrong, delete or rewrite it. `raw/` is immutable and the page is only a derived view of `sources/`, so nothing is lost — that is what reversible means here, and it does not depend on version control.
 
 **زمان ارتقا / When it happens:** ارتقا در گام ۹ همین ingest رخ می‌دهد. کاندیدهای قدیمی در ingest بعدی همان مجموعه ارتقا می‌یابند — sweep جداگانه و backfill خودکار وجود ندارد؛ `lint` فقط فهرستشان را نشان می‌دهد.
 
@@ -136,6 +136,57 @@ Structured details. Tables for numbers. Every number cited.
   **`## Related` not mandatory** if truly nothing related — but if related pages exist and you don't list them, page becomes orphan and `lint` catches it.
 - **صفحه بدون `## منابع` = صفحه بی‌منبع.** `lint` علامت می‌زند. فقط `index.md`، `log.md`، `entities/` و `concepts/` معاف‌اند.
   **Page without `## Sources` = no-sources page.** `lint` flags it. Only `index.md`, `log.md`, `entities/`, `concepts/` exempt.
+
+### قرارداد صفحهٔ موضوعی — `entities/` و `concepts/` / Topic Page Contract
+
+قرارداد بالا برای `sources/` است. این دو پوشه **چارچوب ثابت، بدنهٔ آزاد** دارند: پنج بخش اجباری، بقیه به موضوع بستگی دارد.
+The contract above governs `sources/`. These two directories use **a fixed frame and a free body**: five mandatory parts, the rest depends on the topic.
+
+**چارچوب اجباری / Mandatory frame (both types):**
+
+```markdown
+# نام کانونیک یا عنوان مفهوم        ← برای entity: رسمی‌ترین شکل نام، نه شکل کوتاه
+> یک خط توضیح                        ← همین خط در index.md می‌آید
+
+## خلاصه / Summary                   ← ۳ تا ۶ خط: چیست/کیست، چرا مهم است، مهم‌ترین عددها
+
+(بدنه — ۲ تا ۵ بخش با نام موضوعی)
+
+## منابع / Sources                   ← ≥۲ لینک صفحهٔ منبع
+## مرتبط / Related                   ← ≥۱ لینک
+```
+
+**۱. `## منابع` باید به صفحهٔ منبع لینک بدهد، نه فقط به فایل خام.** مسیر از محل فایل: `../sources/<slug>.md`. لینک به `../../raw/...` مجاز است ولی **جای صفحهٔ منبع را نمی‌گیرد** — صفحهٔ موضوعی از صفحات منبع ساخته می‌شود، نه از خام؛ زنجیرهٔ استناد باید نشکند.
+**`## Sources` must link source pages, not only raw files.** A raw link is allowed but does not substitute: a topic page is built from source pages, so the citation chain stays unbroken.
+
+**۲. بدنه آزاد است، ولی نه بی‌شکل.** ۲ تا ۵ بخش با نام موضوعی (نه `## محتوا`). برای entity معمولاً: جدول واقعیت‌های تاریخ‌دار، روابط، سابقه. برای concept معمولاً: تعریف، ساختار/اجزا، قواعد.
+**The body is free but not shapeless.** 2–5 topic-named sections (never `## محتوا`). Entity: a dated facts table, relationships, history. Concept: definition, structure, rules.
+
+**۳. `## وضعیت دانش / State of Knowledge` — در صفحات مفهومی توصیه می‌شود.** سه چیز: چه می‌دانیم، چه نمی‌دانیم، کجا محل اختلاف است. بدون این بخش، صفحه خودش را کامل‌تر از واقع نشان می‌دهد.
+**Recommended on concept pages.** What we know, what we do not, and where the sources disagree. Without it a page reads as more complete than it is.
+
+**۴. `## نام‌ها و املای دیگر / Variants` — در entity اجباری اگر بیش از یک شکل نام دارد.** شکل کوتاه، نام رسمی کامل، املای غلط رایج، نام قدیمی شرکت، و یک جمله که بگوید تطبیق از کجا آمده (تطابق تعداد ناوگان؟ تصریح سند؟). دلیل: شناسهٔ یکتا وجود ندارد و جستجو شکل‌ها را merge نمی‌کند؛ هر شکل باید جدا جستجو شود.
+**Mandatory on an entity page with more than one surface form** — short form, full legal name, common misspelling, former name — plus one sentence saying what the match rests on. There is no entity ID and search does not merge variants: each form must be searched separately.
+
+**۵. بدون frontmatter.** فراداده در `index.db` (فایل، صفحه، تکه) و `log.md` (چه کِی، چرا) است. YAML روی صفحه مصرف‌کننده ندارد — نوشتنش تزئین است، نه سنجه.
+**No frontmatter.** Metadata lives in `index.db` and `log.md`; YAML on the page has no consumer here and would be decoration, not a check.
+
+**قواعد ساخت / Creation rules**
+
+- **slug انگلیسی kebab-case؛ عنوان فارسی در H1.** نام فایل هرگز فارسی نیست (`entities/asatec.md`، `concepts/elevator-escalator-overhaul.md`).
+  **English kebab-case slug; the Persian title lives in the H1.** Never a Persian filename.
+- **یک صفحه per موضوع.** صفحهٔ دوم برای همان موضوع ممنوع — قاعدهٔ ۳.
+  **One page per topic.** A second page for the same topic is forbidden — rule 3.
+- **بدون صفحهٔ منبع ساخته نمی‌شود.** اگر صفحه‌ای هست که هیچ صفحهٔ منبعی پشتش نیست، حداقل یکی از دو صفحه کم است.
+  **No topic page without source pages** — if one exists with no source page behind it, a source page is missing.
+- **`index.md`:** ردیف زیر `## موضوعات` با لینک نسبی (`entities/x.md` یا `concepts/x.md`)، بعد از ساخت — وگرنه یتیم است و `lint` می‌گیردش.
+  **`index.md`:** a row under `## موضوعات` with a relative link, added at creation — otherwise it is an orphan and `lint` flags it.
+- **ایندکس:** `doclib.py add collections/<c>/wiki/entities/` — `add` پوشه را می‌پذیرد.
+  **Index it:** `add` accepts a directory.
+- **طول:** ۴۰ تا ۱۲۰ خط. بیش از ۲۰۰ خط → بشکن به صفحهٔ تخصصی و لینک بده.
+  **Length:** 40–120 lines; over 200 → split into a dedicated page with a link.
+- **بازبینی پس‌ازواقع = خواندن خود صفحه و بلوک `## منابع`اش.** نه `git show` — آرشیو ریپو نیست.
+  **Post-hoc review = reading the page and its `## منابع` block.** Not `git show` — the archive is not a repo.
 
 ### ساختار `index.md` / `index.md` Structure
 

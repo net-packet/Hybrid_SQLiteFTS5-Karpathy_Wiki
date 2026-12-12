@@ -172,6 +172,11 @@ directory (directories are not restricted to `raw/`):
 python3 ~/archive/doclib.py add ~/archive/collections/office-works/wiki/entities/
 ```
 
+The page's shape is not free-form — [Wiki-Page-Contract](Wiki-Page-Contract.md)
+holds the frame: five mandatory parts, `## منابع` linking **source pages**
+(never raw files alone), `## نام‌ها و املای دیگر` as soon as the entity has more
+than one name, and no frontmatter.
+
 Before writing, search the existing pages for the name **and its spelling
 variants** — one entity written two ways becomes two pages. A near page is
 extended (rule 3), never duplicated.

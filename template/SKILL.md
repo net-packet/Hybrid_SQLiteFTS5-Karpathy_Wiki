@@ -37,6 +37,8 @@ cat /opt/data/documents/SCHEMA.md
 
 **Wiki scaling rule:** `entities/`/`concepts/` created when a topic has **≥2 independent sources** **or** is central to one source (its title, or a document wholly about it). One non-central source → only a `sources/` page. **These two directories are created without user approval** — the threshold, citations, and "extend, don't create" replace the gate. Detail: `SCHEMA.md` rule 4.
 
+**Who writes them / how to find candidates:** `references/wiki-promotion.md` — no `doclib.py` subcommand creates these pages (they are authored by hand, linked from `index.md`, English kebab-case slug); that file also carries the `lint` exemptions and the cross-source grep that surfaces promotion candidates.
+
 ## قواعد سخت / Hard Rules
 
 1. **هرگز محتوای `raw/` را تغییر نده.** منبع حقیقت است.
@@ -194,8 +196,6 @@ Goal: zero heavy-mixed lines outside tables and code blocks. Doubling file size 
    **Promote:** create or update the topics this source pushed over the threshold (≥2 independent sources, or central to this very document) — **without asking**. Each page: a `## منابع` block with ≥2 source-page links, a row in `index.md`, then `doclib.py add collections/<c>/wiki/` on the directory. Search the name and its spelling variants first; if a near page exists, extend it (rule 3). Report one line: `promoted: <slug>, <slug>`.
 10. `python3 /opt/data/documents/doclib.py lint -c <collection>` بزن و ایرادها را درست کن
    Run `lint`, fix all errors
-
-پس از `lint`، نتیجه را به کاربر گزارش بده — قالب در بخش «گزارش وضعیت به کاربر».
 
 پس از `lint`، نتیجه را به کاربر گزارش بده — قالب در بخش «گزارش وضعیت به کاربر».
 After `lint`, report the result to the user — format in "Status Reporting".
@@ -449,6 +449,9 @@ After editing `_ur_index_ensure`, run a second `ur-add` and verify one row, corr
 
 بعد از تست کتاب ساختگی، سه جا باید برگردد: فایل `raw/files/User-Reading-*.md`، صفحه `wiki/sources/user-reading-*.md`، و **ردیف‌های `files`/`chunks` در `index.db`** (حذف دستی در SQLite). بعد `stats` بزن و با baseline مقایسه کن، و `lint` بزن تا خط یتیم نماند.
 Test books leave DB rows behind, not just files — delete from both tables, re-check `stats` against baseline, then `lint`.
+
+**پیت‌فال: هرگز محتوای واقعی کاربر را «تست» نکن.** وقتی قابلیت تازه‌ای (مثل `note-*` یا `ur-*`) را می‌آزمایی، متن ساختگی خودت را بگذار (`tst-...`, `دفتر آزمون`, جملهٔ بی‌معنی) و بعد پاک کن. استفاده از جملهٔ واقعی کاربر به‌عنوان نمونهٔ آزمایشی، و بعد گفتن «این فقط تست بود» بعد از ساخت، **درست نیست**: کاربر یک جمله داده بود که آرشیو شود، و جمله در `maintenance-learning` با شماره‌های ایندکس واقعی نشست. حتی وقتی پیام قبلی «انجامش بده» بود، آن دستور برای **تغییر ابزار** بود نه اجازهٔ نوشتن داده‌های واقعی در آرشیو. اگر جمله‌ای از کاربر رسیده و شکل/مجموعه‌اش تأیید نشده، اول Source Gate — و اگر برای تست لازم است، **متن خودت را بساز، نه متن او را**. اگر اشتباهی محتوای واقعی را با برچسب «تست» نوشتی، همان لحظه خودت اعلام کن که این آرشیو واقعی بود و بپرس بماند یا پاک شود — صبر نکن تا کاربر بفهمد.
+**Pitfall: never use the user's real content as a "test".** When exercising a new capability (`note-*`, `ur-*`), seed it with your own synthetic text (`tst-...`, dummy sentences) and clean up. Archiving a real user quote as a test sample, then calling it "just a test" after the fact, is wrong: the user gave that sentence to be archived, and it landed in `maintenance-learning` with real index IDs. Even when the earlier instruction was a blanket "do it", that authorises the **tooling change**, not writing real data into the archive. If a sentence arrived and its shape/collection is unapproved, run the Source Gate first — and if you need a test object, **write your own text, never theirs**. If you do archive real content under a "test" label, say so immediately and ask keep-or-delete; don't wait for the user to notice.
 
 ## جستجو — دو مسیر، نه یکی / Query — Two Paths, Not One
 
@@ -834,6 +837,9 @@ Reporting "the page is deleted" without these three checks is an unsupported cla
 
 **هشدار کهنگی مراجع / Reference staleness:** بعد از هر تغییر در `SKILL.md`، مراجع مرتبط را همان جلسه همگام کن. نشانهٔ کهنگی: یک بلوک در `SKILL.md` کامل است ولی معادلش در `references/` ناقص یا با ترتیب متفاوت — مثلاً فهرست مراحل ingest یا قاعدهٔ `index.md`. قبل از اتکا، مرجع را با بخش مربوط مقایسه کن و در اختلاف `SKILL.md` را اجرا کن.
 **Staleness:** whenever `SKILL.md` changes, sync the related `references/` file in the same session. Symptom of drift: a block is complete in `SKILL.md` but thin or differently ordered in `references/` (ingest step order, simplified `index.md` rules). Compare before relying; on disagreement follow `SKILL.md`.
+
+**دو قرارداد، نه یکی / Two contracts, not one:** قرارداد شش‌بخشی بالا برای `sources/` است. صفحات `entities/` و `concepts/` قرارداد جدا دارند — چارچوب پنج‌بخشی (عنوان کانونیک، یک خط، `## خلاصه`، `## منابع` با ≥۲ لینک **صفحهٔ منبع**، `## مرتبط`) + بدنهٔ آزاد ۲ تا ۵ بخش + `## نام‌ها و املای دیگر` اجباری در entity چندنام + بدون frontmatter. متن کامل: `SCHEMA.md` → «قرارداد صفحهٔ موضوعی». هر بار که صفحهٔ موضوعی می‌سازی، همان قرارداد را اجرا کن، نه قرارداد `sources/` را.
+**Two contracts:** the six-section contract above governs `sources/`. `entities/` and `concepts/` follow a different one — a five-part frame plus a free body, `## Variants` mandatory on a multi-name entity, and no frontmatter. Canonical text: `SCHEMA.md` → "Topic Page Contract". Apply that one when writing a topic page, not the `sources/` one.
 
 ### قاعده ویرایش مراجع / Reference Editing Rule
 
