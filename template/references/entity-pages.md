@@ -38,7 +38,7 @@
 ## ساخت
 
 ```bash
-python3 /opt/data/documents/doclib.py add collections/<c>/wiki/entities/ -c <c>
+python3 $DOCLIB_ROOT/doclib.py add collections/<c>/wiki/entities/ -c <c>
 ```
 
 `add` پوشه را قبول می‌کند. سپس ردیف در `wiki/index.md` زیر `## موضوعات` (وگرنه `lint` می‌گوید «در index نیست»). صفحهٔ از قبل موجود: `list` → `rm <id>` → `add` — دلیلش در `wiki-promotion.md` («Re-indexing a page that already exists fails»).

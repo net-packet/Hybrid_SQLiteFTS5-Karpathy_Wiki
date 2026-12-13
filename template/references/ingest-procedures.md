@@ -16,7 +16,7 @@ Complete ingest flow (10 steps)
 | 1 | تشخیص موضوع / Identify topic | — |
 | 2 | پیشنهاد + تأیید مجموعه / Propose + confirm collection | — |
 | 3 | کپی به پوشهٔ درست `raw/` / Copy to correct `raw/` folder | `cp <file> /opt/data/documents/collections/<coll>/raw/<type>/` |
-| 4 | ایندکس فایل خام / Index raw file | `python3 /opt/data/documents/doclib.py add <path> -c <coll>` |
+| 4 | ایندکس فایل خام / Index raw file | `python3 $DOCLIB_ROOT/doclib.py add <path> -c <coll>` |
 | 5 | تأیید جستجو + خواندن تکه / Confirm search + read the chunk | `search "<کلیدواژه>"` سپس `show <file_id>` |
 | 6 | ساخت صفحهٔ ویکی / Create wiki page | `wiki/sources/<short-english-name>.md` |
 | 7 | ایندکس صفحهٔ ویکی / Index wiki page | `doclib.py add <wiki-page-path> -c <coll>` — **حیاتی** |
@@ -57,7 +57,7 @@ Prerequisites before step 1
 | DOCX خراب / Corrupt DOCX | fallback به `_docx_raw_xml()` (zipfile + regex) |
 
 ```bash
-python3 /opt/data/documents/doclib.py add "collections/<coll>/raw/files/doc.pdf" -c <coll>
+python3 $DOCLIB_ROOT/doclib.py add "collections/<coll>/raw/files/doc.pdf" -c <coll>
 ```
 
 ## PDF اسکن‌شده (بدون لایهٔ متن) — Scanned PDF, No Text Layer

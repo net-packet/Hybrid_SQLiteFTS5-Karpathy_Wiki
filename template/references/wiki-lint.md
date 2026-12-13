@@ -24,7 +24,7 @@ Structural lint (script: `doclib.py lint`)
 | **نام تکراری، فهرست‌شده** / Repeated name, listed only (هشدار / warning) | نامی که فقط در **سلول‌های جدول** ≥۲ سند تکرار شده (جدول صورت‌پرداخت و مانند آن) / a name found only in **table cells** across ≥2 documents | برای **موجودیت** تکرار جدولی صفحه نمی‌سازد؛ بخش اختصاصی لازم است / For an **entity**, table recurrence never creates a page — it needs a dedicated section |
 
 ```bash
-python3 /opt/data/documents/doclib.py lint -c <collection>
+python3 $DOCLIB_ROOT/doclib.py lint -c <collection>
 ```
 
 **شش بررسی خطا + یک هشدار.** بررسی ۷ هشدار است نه خطا: سقف ۱۰ در هر مجموعه و exit code همیشه ۰ — تا هرگز ingest را نبندد.
@@ -77,7 +77,7 @@ Put the optional `### Internal Inconsistencies` section just before the notes li
 Links command (for Path 2 queries)
 
 ```bash
-python3 /opt/data/documents/doclib.py links sources/<page> -c <coll>
+python3 $DOCLIB_ROOT/doclib.py links sources/<page> -c <coll>
 ```
 
 **خروجی / Output:**
@@ -91,7 +91,7 @@ python3 /opt/data/documents/doclib.py links sources/<page> -c <coll>
 Graph command
 
 ```bash
-python3 /opt/data/documents/doclib.py graph [-c <coll>]
+python3 $DOCLIB_ROOT/doclib.py graph [-c <coll>]
 ```
 
 **خروجی:** نقشهٔ ASCII با صفحه | درجهٔ ورودی (نوار ←) | درجهٔ خروجی (نوار →).

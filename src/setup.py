@@ -184,6 +184,7 @@ def main() -> int:
     root = Path(os.path.expanduser(args.root or plan["archive"]["default_root"])).resolve()
 
     print(f"archive root: {root}")
+    print(f"  export DOCLIB_ROOT={root}")
     print("installing:")
     install_deps(args.skip_install)
     check_ffmpeg()
@@ -191,7 +192,8 @@ def main() -> int:
 
     if args.verify:
         return 0 if verify(root, plan) else 1
-    print("\nnext: python3 setup.py --root <path> --verify")
+    print("\nnext: export DOCLIB_ROOT=<path>   # then the commands in SCHEMA.md work as written")
+    print("      python3 setup.py --root <path> --verify")
     return 0
 
 

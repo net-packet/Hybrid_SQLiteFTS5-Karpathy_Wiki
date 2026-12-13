@@ -27,7 +27,7 @@ redirects the whole database and collections tree:
 
 ```bash
 SB=/tmp/sb; rm -rf $SB; mkdir -p $SB/collections/t/wiki/sources $SB/collections/t/raw/files
-cd /opt/data/documents && DOCLIB_ROOT=$SB python3 doclib.py add $SB/collections/t/wiki/sources/p1.md -c t
+cd $DOCLIB_ROOT && DOCLIB_ROOT=$SB python3 doclib.py add $SB/collections/t/wiki/sources/p1.md -c t
 # edit the page, add again, then search for the new text
 ```
 

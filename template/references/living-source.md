@@ -30,8 +30,8 @@ Step 1: Search — does the book already exist?
 > **If the user sends a product/listing URL for the book** ("check its details here") → read the page with `web_extract` and take title/author/edition/year/publisher/ISBN from it. This does **not** collapse step 3 — still show the preview and get approval, because auto-extraction can pick the wrong edition. A book the user is "currently reading" is usually new to the archive; absence means a fresh source, not that you missed something.
 
 ```bash
-python3 /opt/data/documents/doclib.py ur-list
-python3 /opt/data/documents/doclib.py search "<عنوان>"
+python3 $DOCLIB_ROOT/doclib.py ur-list
+python3 $DOCLIB_ROOT/doclib.py search "<عنوان>"
 ```
 
 - **هست** → همان را ادامه بده (`ur-add`)، فایل جدید نساز.
@@ -99,7 +99,7 @@ Step 4: Preview + approval
 Step 5: Create
 
 ```bash
-python3 /opt/data/documents/doclib.py ur-new <slug> --title "<عنوان>" --author "<نویسنده>" --lang <fa|en> -c <collection>
+python3 $DOCLIB_ROOT/doclib.py ur-new <slug> --title "<عنوان>" --author "<نویسنده>" --lang <fa|en> -c <collection>
 ```
 
 این دستور **سه کار** را خودکار انجام می‌دهد:
@@ -123,7 +123,7 @@ Step 6: Each subsequent quote
 **No preview again** — straight to `ur-add`:
 
 ```bash
-python3 /opt/data/documents/doclib.py ur-add <slug> -p 47 -q "متن دقیق جمله" -t "موضوع" -c <collection>
+python3 $DOCLIB_ROOT/doclib.py ur-add <slug> -p 47 -q "متن دقیق جمله" -t "موضوع" -c <collection>
 ```
 
 ## نام‌گذاری
@@ -193,7 +193,7 @@ Pitfall: deleting a living source built before approval
 There is no `ur-rm`; `doclib.py rm` drops **only index rows**. `ur-new` plus one `ur-add` leaves **four** `files` rows (raw and wiki page, twice each) under **two distinct `file_id`s**. Revert in this order:
 
 ```bash
-cd /opt/data/documents
+cd $DOCLIB_ROOT
 python3 doclib.py rm <id_raw>
 python3 doclib.py rm <id_wiki>            # ۱. هر دو id، جدا
 rm collections/<c>/raw/files/User-Reading-<slug>.md       # ۲.

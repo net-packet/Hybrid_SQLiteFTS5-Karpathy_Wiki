@@ -11,11 +11,13 @@ Two jobs share this file: **audit** (report only, change nothing) and **sync** (
 | `template/SCHEMA.md` | `/opt/data/documents/SCHEMA.md` |
 | `src/doclib.py` | `/opt/data/documents/doclib.py` |
 | `template/SKILL.md` | `skills/productivity/document-archive/SKILL.md` |
-| `template/references/<name>.md` | same name under `references/` — a **full mirror**: every `references/*.md` exists on both sides. It was a curated subset until the subset quietly published a `SKILL.md` linking `wiki-promotion.md` and `persian-charts.md`, which were absent there; `cmp` all of them, not just the one you touched |
+| `template/references/<name>.md` | same name under `references/` — a **full mirror**: every `references/*.md` exists on both sides. It was a curated subset until the subset quietly published a `SKILL.md` linking `wiki-promotion.md` and `persian-charts.md`, which were absent there. Compare all of them, and compare them **after normalizing the root path** (`/opt/data/documents/` → `$DOCLIB_ROOT/` on both sides) — the template side tokenizes every command path, so a plain `cmp` reports false drift on each file that carries one |
 | `template/collections/<c>/COLLECTION.md` | `documents/collections/<c>/COLLECTION.md` |
 | `src/requirements.txt`, `src/setup.py`, `src/schema.sql`, `tools/`, `wiki/`, `demo/` | no live counterpart — repo-only |
 
 A change to a **lint check number or label** has no `template/references/lint` home: the repo carries that text in `wiki/layer3/Wiki-Lint.md`, and the ingest workflow that cites it in `wiki/layer3/Ingest-Workflow.md`. Skill reference names are kebab-case, the repo wiki pages are Capitalized-Hyphen (`wiki-page-contract.md` → `wiki/layer3/Wiki-Page-Contract.md`, `ingest-procedures.md` → `layer3/Ingest-Workflow.md`) — an exact-name search finds nothing and reads as "no counterpart". Patch both sides, then `cmp`.
+
+**A documented asymmetry is not an exemption.** Once the mapping describes a directory as a "curated subset", the audit stops reporting the rest of it as live-only and the gap survives every sync that hashes what it does compare — that is how six references (58KB, the largest file in the set among them) stayed unpublished while the published `SKILL.md` linked two of them. Either mirror the directory in full, or keep an explicit allowlist naming each exempt file and the reason it is exempt; anything not on that list is drift. When the gap turns out to be structural like this, offer minimal (the dangling links only) against full (the whole directory) and recommend full — a partial fix leaves the blind spot that produced the gap.
 
 The account also holds an **older repo** of the same project with flat top-level names (`Skills-And-Automation.md`, `Ingest-Workflow.md`, `Wiki-Layer.md`). A name that 404s in the current repo usually means you are reading the old one. List both sides from the API; never assume symmetry — live and repo each contain files the other does not.
 
@@ -25,6 +27,13 @@ The account also holds an **older repo** of the same project with flat top-level
 2. `git/trees/main?recursive=1` — one call, every path with size and SHA. Faster and complete compared with walking `contents/`.
 3. Fetch `raw.githubusercontent.com/<owner>/<repo>/main/<path>`, md5 both sides, compare.
 4. Report four buckets: SAME, DIFF (which side is bigger), repo-only, live-only.
+5. Compare **directory sets**, not only same-name pairs — list the basenames on both sides and diff them. Every shared name can match while half the directory is missing on one side, and no per-file hash reports that.
+6. Resolve the links in the *published* files against the published tree:
+
+       cd /opt/data/work/repo/template && grep -rho "references/[a-z0-9-]*\.md" . | sort -u \
+         | while read p; do [ -f "$p" ] || echo "DEAD LINK $p"; done
+
+   A published `SKILL.md` that links a reference the template does not contain is a broken install for everyone who clones the repo, and `cmp`-ing the files that *are* present never shows it.
 
 Size proves change; only the hash proves sameness; `pushed_at` gives the direction.
 
@@ -32,7 +41,16 @@ Size proves change; only the hash proves sameness; `pushed_at` gives the directi
 
 1. Clone to a **persistent** path, `/opt/data/work/repo`. A `/tmp` clone does not survive and forces the whole thing to be rebuilt.
 2. `git config user.email` / `user.name` in the clone — otherwise the push exits with `Author identity unknown`.
-3. Copy only the DIFF files, then `git status --short`. It must list exactly the intended files; an extra entry means the mapping is wrong — fix the mapping, do not `git add -A` past it.
+3. Copy only the DIFF files, then `git status --short`. It must list exactly the intended files; an extra entry means the mapping is wrong — fix the mapping, do not `git add -A` past it. For `references/`, sync the **whole directory** in one loop and print both directions, so a file absent from the repo cannot pass as "no diff":
+
+       S=/opt/data/skills/productivity/document-archive/references
+       norm() { sed 's|/opt/data/documents/|$DOCLIB_ROOT/|g; s|cd $DOCLIB_ROOT|cd $DOCLIB_ROOT|g' "$1"; }
+       for f in $S/*.md; do b=$(basename $f)
+         cmp -s <(norm $f) <(norm template/references/$b) || { cp $f template/references/$b; echo "regenerated $b"; }
+       done
+       bash tools/check_portability.sh   # 0 absolute command paths, or it names the file
+
+   Re-run and require one `SAME` line per file (`18/18` in the current tree) — the printed count is the only proof the directory is whole.
 4. `git remote -v` (masked, see Token handling), then push. If `origin` carries the credential, `git push -q origin main && git log --oneline -1` is enough. If it is a plain URL, pass the tokenized URL as the **push argument** — `git push -q https://x-access-token:***@github.com/<owner>/<repo>.git main:main` — so `.git/config` never stores the secret and there is no remote to restore afterwards. Commit with `git -c user.name=... -c user.email=...` when the clone has no identity configured, and match the repo's own subject style (`promote:` / `docs:` + what changed, English), naming in the body every file that was propagated.
 5. Prove the ref moved before trusting content: `git ls-remote <tokenized-url> refs/heads/main` must equal `git rev-parse HEAD` — a push that reported success while the ref stayed put shows up here and nowhere else. Then verify by re-fetching each pushed file from `raw.githubusercontent.com` and md5-comparing with the live file. The push output proves the ref moved, not that content matches. Append a cache-buster (`?cb=<random>`) to the raw URL — the CDN can serve the pre-push copy for a short while and a stale match looks like a failed push.
 6. Pre-push build check: `cd /opt/data/work/repo && python3 tools/build_docs.py` → `built docs/ — N pages -> docs/reference`. It takes no arguments and ignores `--help` (running it *is* the build); `docs/` is gitignored, so a build never dirties the commit.
@@ -50,7 +68,7 @@ One behavioural change has five or more textual homes, and a stale copy is not c
 | repo `template/` | `SCHEMA.md`, `SKILL.md`, `references/*.md` |
 | repo `wiki/` | `layer2/CLI-Reference.md`, `layer3/Ingest-Workflow.md`, `layer3/Wiki-Page-Contract.md`, `layer3/Wiki-Lint.md`, `layer4/Verify-Checklist.md` |
 
-**Before committing, `cmp` every mirrored pair, not just the file you touched** — `SCHEMA.md`, `SKILL.md`, `references/*.md`. `template/` routinely lags several sessions behind, and syncing only your own edit leaves the older drift in place as the version a future session reads. Sync the laggards in the same commit and name them in the commit message.
+**Before committing, compare every mirrored pair — after normalizing the root path — not just the file you touched** — `SCHEMA.md`, `SKILL.md`, `references/*.md`. `template/` routinely lags several sessions behind, and syncing only your own edit leaves the older drift in place as the version a future session reads. Sync the laggards in the same commit and name them in the commit message.
 
 **A rule that changes is `SCHEMA.md` + `SKILL.md` + every `references/` file that still restates it.** The first two are mandatory in the same pass. For the rest the test is not "does this reference cover the same ground" but **"does this reference repeat the retired wording"** — a stale restatement wins the next read, because references load on demand and the stale sentence is often the one a session hits first. Grep every home for the retired literal and fix each hit; references that only cover the same *topic* without asserting the old rule stay untouched.
 
@@ -72,7 +90,7 @@ The repo copy lags live and can be hundreds of lines short of the same feature s
 3. `python3 -m py_compile src/doclib.py`.
 4. Run both copies against the same data and require identical findings:
 
-       cd /opt/data/documents && python3 doclib.py lint -c office-works
+       cd $DOCLIB_ROOT && python3 doclib.py lint -c office-works
        cd /opt/data/work/repo && DOCLIB_ROOT=/opt/data python3 src/doclib.py lint -c office-works
 
    `DOCLIB_ROOT` is what makes the repo copy read the live archive instead of a repo-relative one.
@@ -97,6 +115,7 @@ The repo copy lags live and can be hundreds of lines short of the same feature s
 
 ## Pitfalls
 
+- A `references/<name>.md` string quoted in prose can belong to a *different* tree: `upstream-llm-wiki.md` naming the official skill's own `references/typed-graph.md` is a description, not a link to ours. Read the sentence before logging it as a dead link.
 - `mkdir -p` the scratch directory before writing fetched files. A missing directory makes the fetch write nothing and the later read raise `FileNotFoundError`, which reads like a network error and is not one.
 - A failed read in your scratch directory is not proof a file is absent from the repo or from live — list both sides before saying "we do not have it."
 - `write_file` is restricted to paths under the write-safe root; scratch fetches go under `/opt/data/cache/scratch`, not `/tmp`.

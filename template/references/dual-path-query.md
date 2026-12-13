@@ -29,9 +29,9 @@ Decision rule
 Path 1: SQLite (point query)
 
 ```bash
-python3 /opt/data/documents/doclib.py search "query"           # all collections
-python3 /opt/data/documents/doclib.py search "query" -c coll   # specific collection
-python3 /opt/data/documents/doclib.py show <file_id>            # full chunks
+python3 $DOCLIB_ROOT/doclib.py search "query"           # all collections
+python3 $DOCLIB_ROOT/doclib.py search "query" -c coll   # specific collection
+python3 $DOCLIB_ROOT/doclib.py show <file_id>            # full chunks
 ```
 
 - **خروجی:** تکه‌های رتبه‌بندی‌شده با `file_id`، صفحه، برش متن، ارجاع منبع.
@@ -52,7 +52,7 @@ cat /opt/data/documents/collections/<coll>/wiki/index.md
 # 2. Read relevant source page(s)
 cat /opt/data/documents/collections/<coll>/wiki/sources/<page>.md
 # 3. Follow links
-python3 /opt/data/documents/doclib.py links sources/<page> -c <coll>
+python3 $DOCLIB_ROOT/doclib.py links sources/<page> -c <coll>
 # 4. Read linked pages, synthesize
 ```
 

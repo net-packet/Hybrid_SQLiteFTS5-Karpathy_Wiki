@@ -45,8 +45,8 @@ Decide from the sentence's topic and **state it**, with one line of reasoning.
 ### ۲. دفتر موجود؟ / Notebook exists?
 
 ```bash
-python3 /opt/data/documents/doclib.py note-list
-python3 /opt/data/documents/doclib.py search "<کلیدواژه>"
+python3 $DOCLIB_ROOT/doclib.py note-list
+python3 $DOCLIB_ROOT/doclib.py search "<کلیدواژه>"
 ```
 
 - **هست** → `note-add` به همان دفتر. **بدون پیش‌نمایش مجدد.**
@@ -83,8 +83,8 @@ python3 /opt/data/documents/doclib.py search "<کلیدواژه>"
 **بدون تأیید صریح اجرا نکن.** / **Do not run without explicit approval.**
 
 ```bash
-python3 /opt/data/documents/doclib.py note-new <slug> --title "<عنوان دفتر>" --lang fa -c <collection>
-python3 /opt/data/documents/doclib.py note-add <slug> -q "<متن یادداشت>" -t "<موضوع>" -c <collection>
+python3 $DOCLIB_ROOT/doclib.py note-new <slug> --title "<عنوان دفتر>" --lang fa -c <collection>
+python3 $DOCLIB_ROOT/doclib.py note-add <slug> -q "<متن یادداشت>" -t "<موضوع>" -c <collection>
 ```
 
 `note-new` → فایل خام + صفحهٔ ویکی + ردیف `index.md`. `note-add` → نقل‌قول بعدی + ایندکس مجدد خودکار.

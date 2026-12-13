@@ -31,8 +31,10 @@ from pathlib import Path
 
 HOME = Path(os.environ.get("HOME", "/opt/data"))
 
-# پوشه اسناد در کنار HOME نیست؛ مسیر قطعی /opt/data/documents است.
-ROOT = Path(os.environ.get("DOCLIB_ROOT", "/opt/data/documents"))
+# ریشه آرشیو: DOCLIB_ROOT، وگرنه پوشه‌ای که خود اسکریپت در آن است.
+# Archive root: DOCLIB_ROOT, else the directory holding this script — so a fresh
+# install at any --root works without exporting anything.
+ROOT = Path(os.environ.get("DOCLIB_ROOT") or Path(__file__).resolve().parent)
 DB = ROOT / "index.db"
 COLLECTIONS = ROOT / "collections"
 

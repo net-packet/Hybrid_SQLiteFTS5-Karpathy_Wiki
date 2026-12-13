@@ -469,7 +469,7 @@ Sidecar `.md` also indexed in `index.db` (since `.md` = `text`).
 **`wiki/` pages must also be indexed.** After writing page in `wiki/sources/`, run:
 
 ```bash
-python3 /opt/data/documents/doclib.py add "wiki/sources/name.md" -c <collection>
+python3 $DOCLIB_ROOT/doclib.py add "wiki/sources/name.md" -c <collection>
 ```
 
 بدون این، صفحه ویکی نوشته شده در جستجو پیدا نمی‌شود (فایل خام می‌شود، تحلیل نمی‌شود).
@@ -477,27 +477,33 @@ Without this, written wiki page invisible to search (raw file indexed, analysis 
 
 ## دستورهای اسکریپت / Script Commands
 
+در نسخهٔ قابل حمل دستورها `$DOCLIB_ROOT/doclib.py` هستند: یک‌بار `export DOCLIB_ROOT=~/archive` (یا ریشهٔ خودت) بزن و همان دستورها کار می‌کنند؛ `setup.py` این خط را پایان نصب چاپ می‌کند.
+In the portable copy these commands read `$DOCLIB_ROOT/doclib.py`: `export DOCLIB_ROOT=~/archive` once per shell (or your own root) and they work as written; `setup.py` prints that line when an install finishes.
+
 ```bash
-python3 /opt/data/documents/doclib.py collections
-python3 /opt/data/documents/doclib.py add <file> -c <collection>
-python3 /opt/data/documents/doclib.py search "کوئری" -c <collection>
-python3 /opt/data/documents/doclib.py search "کوئری"          # همه مجموعه‌ها / All collections
-python3 /opt/data/documents/doclib.py list [-c <collection>]
-python3 /opt/data/documents/doclib.py stats
-python3 /opt/data/documents/doclib.py show <file_id>
-python3 /opt/data/documents/doclib.py rm <file_id>
-python3 /opt/data/documents/doclib.py reindex [-c <collection>]
+python3 $DOCLIB_ROOT/doclib.py collections
+python3 $DOCLIB_ROOT/doclib.py add <file> -c <collection>
+python3 $DOCLIB_ROOT/doclib.py search "کوئری" -c <collection>
+python3 $DOCLIB_ROOT/doclib.py search "کوئری"          # همه مجموعه‌ها / All collections
+python3 $DOCLIB_ROOT/doclib.py list [-c <collection>]
+python3 $DOCLIB_ROOT/doclib.py stats
+python3 $DOCLIB_ROOT/doclib.py show <file_id>
+python3 $DOCLIB_ROOT/doclib.py rm <file_id>
+python3 $DOCLIB_ROOT/doclib.py reindex [-c <collection>]
 
 # لایه ویکی / Wiki Layer
-python3 /opt/data/documents/doclib.py links sources/name -c <collection>   # لینک ورودی/خروجی / In/out links
-python3 /opt/data/documents/doclib.py lint [-c <collection>]               # بازبینی سلامت / Health check
-python3 /opt/data/documents/doclib.py graph [-c <collection>]              # نقشه لینک‌ها / Link map
+python3 $DOCLIB_ROOT/doclib.py links sources/name -c <collection>   # لینک ورودی/خروجی / In/out links
+python3 $DOCLIB_ROOT/doclib.py lint [-c <collection>]               # بازبینی سلامت / Health check
+python3 $DOCLIB_ROOT/doclib.py graph [-c <collection>]              # نقشه لینک‌ها / Link map
 
 # منبع در حال مطالعه / Living Source
-python3 /opt/data/documents/doclib.py ur-new <slug> --title "<عنوان>" -a "<نویسنده>" -y <سال> -c <collection>
-python3 /opt/data/documents/doclib.py ur-add <slug> -p <صفحه> -q "<متن>" [-t "<موضوع>"] [-n "<یادداشت>"] -c <collection>
-python3 /opt/data/documents/doclib.py ur-list
+python3 $DOCLIB_ROOT/doclib.py ur-new <slug> --title "<عنوان>" -a "<نویسنده>" -y <سال> -c <collection>
+python3 $DOCLIB_ROOT/doclib.py ur-add <slug> -p <صفحه> -q "<متن>" [-t "<موضوع>"] [-n "<یادداشت>"] -c <collection>
+python3 $DOCLIB_ROOT/doclib.py ur-list
 ```
+
+`add` فایل را کپی نمی‌کند، فقط درجا ایندکس می‌کند؛ پس مسیر باید داخل خود مجموعه باشد (`collections/<c>/raw/…`). مسیر بیرونی با `ValueError: … is not in the subpath` رد می‌شود — اول کپی کن، بعد `add`.
+`add` indexes in place and copies nothing, so the path must sit inside the collection (`collections/<c>/raw/…`). An outside path is rejected with `ValueError: … is not in the subpath` — copy first, then `add`.
 
 ## افزودن مجموعه جدید / Adding New Collection
 

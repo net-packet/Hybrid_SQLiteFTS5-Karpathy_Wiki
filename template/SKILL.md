@@ -175,7 +175,7 @@ Goal: zero heavy-mixed lines outside tables and code blocks. Doubling file size 
    Copy file to correct `raw/` folder
 3. ایندکس کن:
    ```bash
-   python3 /opt/data/documents/doclib.py add <path> -c <collection>
+   python3 $DOCLIB_ROOT/doclib.py add <path> -c <collection>
    ```
    **نام فایل مقصد را انگلیسی و توصیفی بگذار، نه نام اصلی را کپی کن** — نام فارسی و طولانی در `raw/` و در مسیر لینک‌های ویکی بد می‌نشیند. الگو: `passenger-stats-1393-1404.xlsx`.
    **Name the destination file in short descriptive English instead of copying the original name** — a long Persian filename reads badly in `raw/` and inside wiki link paths.
@@ -200,7 +200,7 @@ Goal: zero heavy-mixed lines outside tables and code blocks. Doubling file size 
    **(a) Create:** every topic this source devotes **a dedicated section** to (or that is the document's title / whole subject) and that passes the three-part test in `SCHEMA.md` → an `entities/` or `concepts/` page. For **`concepts/`** there is a second route: a concept / model-numbered piece of equipment / standard / named process that **≥2 independent sources claim in their prose** (not merely name in a table cell) — rule 4. For **`entities/`**, recurrence in tables is never enough; a dedicated section is required. Each page: `## منابع` with **≥1** source-page link (as many as the sources that actually discuss it), a row in `index.md`.
    **(b) Update:** every topic that **already has a page** and gains new facts from this source → extend that page: add the number/date/row to the right section and link the new source page in `## منابع`. **Do not create a second page.** If a new figure contradicts an existing one, record both with source and date — never silently overwrite.
    Then `doclib.py add collections/<c>/wiki/` on the directory (edited pages are rewritten in place; no `rm` needed). Search the name and its spelling variants before creating anything (rule 3). Report `promoted: <slug>, …` and, when a page was extended, `updated: <slug>, …`.
-10. `python3 /opt/data/documents/doclib.py lint -c <collection>` بزن و ایرادها را درست کن
+10. `python3 $DOCLIB_ROOT/doclib.py lint -c <collection>` بزن و ایرادها را درست کن
    Run `lint`, fix all errors
 
 پس از `lint`، نتیجه را به کاربر گزارش بده — قالب در بخش «گزارش وضعیت به کاربر».
@@ -363,9 +363,9 @@ curl -sS https://api.groq.com/openai/v1/audio/transcriptions \
 - **مجموعهٔ جدید با تأیید صریح** — اگر هیچ‌کدام جا نگرفت، پیشنهاد بده و منتظر تأیید بمان.
 
 ```bash
-python3 /opt/data/documents/doclib.py note-new <slug> --title "<عنوان دفتر>" --lang fa -c <collection>
-python3 /opt/data/documents/doclib.py note-add <slug> -q "<متن یادداشت>" -t "<موضوع>" -c <collection>
-python3 /opt/data/documents/doclib.py note-list
+python3 $DOCLIB_ROOT/doclib.py note-new <slug> --title "<عنوان دفتر>" --lang fa -c <collection>
+python3 $DOCLIB_ROOT/doclib.py note-add <slug> -q "<متن یادداشت>" -t "<موضوع>" -c <collection>
+python3 $DOCLIB_ROOT/doclib.py note-list
 ```
 
 جزئیات کامل: `references/user-note.md`.
@@ -388,7 +388,7 @@ slug is **English**. Book title goes in frontmatter, never in filename.
 ### نقل‌قول‌ها / Quotes
 
 ```bash
-python3 /opt/data/documents/doclib.py ur-add <slug> -p 47 -q "متن دقیق جمله" -t "موضوع" -c <collection>
+python3 $DOCLIB_ROOT/doclib.py ur-add <slug> -p 47 -q "متن دقیق جمله" -t "موضوع" -c <collection>
 ```
 
 - `q001`, `q002`... خودکار شماره می‌گیرند
@@ -426,7 +426,7 @@ Wiki page auto-regenerated (two views + topics + cancelled). Do not hand-edit.
 There is no `ur-rm`. `doclib.py rm` only drops index rows, not files. Four places must be reverted, in this order:
 
 ```bash
-cd /opt/data/documents
+cd $DOCLIB_ROOT
 python3 doclib.py rm <file_id>          # 1. rows from files + chunks + chunks_fts
 rm collections/<c>/raw/files/User-Reading-<slug>.md      # 2. raw
 rm collections/<c>/wiki/sources/user-reading-<slug>.md   # 3. wiki page
@@ -474,12 +474,12 @@ Test books leave DB rows behind, not just files — delete from both tables, re-
 **مسیر ۱ — سؤال نقطه‌ای / Point Query** («بودجه چقدر بود؟»، «جریمه چند درصد؟» / "What was the budget?", "Penalty %?"):
 
 ```bash
-python3 /opt/data/documents/doclib.py search "کوئری"              # همه مجموعه‌ها / all collections
-python3 /opt/data/documents/doclib.py search "کوئری" -c office-works
-python3 /opt/data/documents/doclib.py search "کوئری" -f contract
-python3 /opt/data/documents/doclib.py list [-c <collection>]
-python3 /opt/data/documents/doclib.py stats
-python3 /opt/data/documents/doclib.py show <file_id>
+python3 $DOCLIB_ROOT/doclib.py search "کوئری"              # همه مجموعه‌ها / all collections
+python3 $DOCLIB_ROOT/doclib.py search "کوئری" -c office-works
+python3 $DOCLIB_ROOT/doclib.py search "کوئری" -f contract
+python3 $DOCLIB_ROOT/doclib.py list [-c <collection>]
+python3 $DOCLIB_ROOT/doclib.py stats
+python3 $DOCLIB_ROOT/doclib.py show <file_id>
 ```
 
 **مسیر ۲ — سؤال ترکیبی/تحلیلی / Analytical Query** («روند سه ساله»، «مقایسه کن»، «تناقضی هست؟" / "3-year trend", "compare", "any contradiction?"). ویکی نقطه شروع است، **نه آخرین راه‌حل** / Wiki is the starting point, **not the last resort**:
@@ -520,9 +520,9 @@ Analytical query never goes direct to SQLite. **State which path you used.**
 ## لایه ویکی — ابزارها / Wiki Layer — Tools
 
 ```bash
-python3 /opt/data/documents/doclib.py links sources/name -c <coll>   # لینک ورودی/خروجی + تشخیص شکستگی
-python3 /opt/data/documents/doclib.py lint [-c <coll>]               # بازبینی سلامت / health check
-python3 /opt/data/documents/doclib.py graph [-c <coll>]              # نقشه لینک‌ها / link map
+python3 $DOCLIB_ROOT/doclib.py links sources/name -c <coll>   # لینک ورودی/خروجی + تشخیص شکستگی
+python3 $DOCLIB_ROOT/doclib.py lint [-c <coll>]               # بازبینی سلامت / health check
+python3 $DOCLIB_ROOT/doclib.py graph [-c <coll>]              # نقشه لینک‌ها / link map
 ```
 
 `lint` شش چیز را می‌گیرد / `lint` catches six things: لینک شکسته (broken links)، منبع گم‌شده (missing source)، صفحه یتیم (orphan page)، صفحه‌ای که در `index.md` نیست (not in index)، صفحه بی‌منبع (no sources)، عنوان تکراری (duplicate title).
@@ -540,7 +540,7 @@ Before writing/updating a page with new source: **compare existing page numbers 
 | نسخه / Version | مسیر / Path | مسیر ریشه / Root |
 |---|---|---|
 | زنده / live | `skills/productivity/document-archive/SKILL.md` | `/opt/data/documents` (این ماشین) |
-| قابل حمل / portable | `template/SKILL.md` در ریپوی قالب | `$DOCLIB_ROOT`، پیش‌فرض `~/archive` |
+| قابل حمل / portable | `template/SKILL.md` + `template/SCHEMA.md` + `template/references/*.md` | `$DOCLIB_ROOT`، پیش‌فرض ریشهٔ نصب |
 
 **فقط یک ریپو وجود دارد:** `Hybrid_SQLiteFTS5-Karpathy_Wiki` (قالب قابل نصب). هر اشاره به ریپوی قدیمی حذف شده و نباید برگردد — نه در این فایل، نه در `references/`، نه در `template/`.
 **Only one repo exists:** `Hybrid_SQLiteFTS5-Karpathy_Wiki` (the installable template). Every reference to the retired repo was removed and must not return — not here, not in `references/`, not in `template/`.
@@ -566,14 +566,14 @@ grep -rn "Hybrid_SQLite-Karpathy" /opt/data/skills/productivity/document-archive
 **نسخهٔ قابل حمل را با اسکریپت از فایل زنده تولید کن، نه با بازنویسی دستی** — دست‌نویسی ۴۶۵ خط، قواعد سخت را بی‌صدا تغییر می‌دهد. تبدیل مکانیکی: مسیر → `$DOCLIB_ROOT`، کلید → `$GROQ_API_KEY`. دستور کامل در `references/portability-design.md`.
 **Generate the portable version from the live file with a script, never by hand** — hand-writing 465 lines silently alters the hard rules. Mechanical transform: paths → `$DOCLIB_ROOT`, key → `$GROQ_API_KEY`. Full recipe in `references/portability-design.md`.
 
-آنچه **همگام نمی‌شود** (مخصوص همین ماشین است): مسیرهای `/opt/data/...` و فهرست ثابت مجموعه‌ها.
-What does **not** sync (machine-specific): `/opt/data/...` paths and the fixed collection list.
+آنچه **همگام نمی‌شود**: فهرست ثابت مجموعه‌ها و مسیرهای مخصوص همین میزبان که در **متن** می‌مانند (`/opt/data/work`, `/opt/hermes`). خودِ `/opt/data/documents` در قالب با `$DOCLIB_ROOT` جایگزین می‌شود، پس در دستورهای منتشرشده هیچ مسیر مطلقی نمی‌ماند.
+What does **not** sync: the fixed collection list, and host-specific paths that stay in **prose** (`/opt/data/work`, `/opt/hermes`). `/opt/data/documents` itself is replaced by `$DOCLIB_ROOT` in the template, so no published command keeps an absolute path.
 
 **بررسی واگرایی / Drift check:** بلوک قواعد سخت را در دو فایل با هم diff کن — باید یکی باشند. و همان فهرست را با خلاصهٔ `AGENTS.md` بسنج: `AGENTS.md` فقط ۴ قاعده دارد و باید صریح بگوید «فهرست کامل در `SKILL.md` است» — وگرنه agent بقیهٔ قواعد را هرگز نمی‌خواند.
 **Drift check:** diff the hard-rules block across both files — they must match. Then check it against the `AGENTS.md` summary: `AGENTS.md` carries only 4 rules and must say explicitly that the full list is in `SKILL.md`, or the agent never learns the rest.
 
-**قبل از diff، توکن‌های عمداً متفاوت را نرمال کن.** مسیر ریشه تنها تفاوت مجاز است؛ اگر نرمال نکنی، diff پر از نویز مسیر می‌شود و تفاوت محتوایی واقعی را نمی‌بینی. `sed 's|\$DOCLIB_ROOT|/opt/data/documents|g'` روی نسخهٔ قالب بزن، بعد diff — خروجی خالی یعنی بلوک‌ها یکی‌اند.
-**Normalize the deliberately-different tokens before diffing.** The root path is the only allowed difference; without normalizing, the diff is all path noise and you cannot see a real content difference. Run `sed 's|\$DOCLIB_ROOT|/opt/data/documents|g'` on the template block, then diff — empty output means the blocks match.
+**قبل از diff، توکن‌های عمداً متفاوت را نرمال کن.** مسیر ریشه تنها تفاوت مجاز است؛ اگر نرمال نکنی، diff پر از نویز مسیر می‌شود و تفاوت محتوایی واقعی را نمی‌بینی. همان نرمال‌سازی را **دوطرفه** بزن: `sed 's|/opt/data/documents|$DOCLIB_ROOT|g'` روی **هر دو** نسخه، بعد `cmp` — خروجی خالی یعنی یکی‌اند.
+**Normalize the deliberately-different tokens before diffing.** The root path is the only allowed difference; without normalizing, the diff is all path noise and you cannot see a real content difference. Normalize **both** copies the same way — `sed 's|/opt/data/documents|$DOCLIB_ROOT|g'` — then `cmp`; empty output means they match.
 
 ```bash
 sed -n '/^## جریان ingest/,/^## پردازش انواع/p' template/SKILL.md \
@@ -831,10 +831,11 @@ done
 گزارش «صفحه حذف شد» بدون این سه بررسی، ادعای بی‌شاهد است (قاعدهٔ ۸).
 Reporting "the page is deleted" without these three checks is an unsupported claim (rule 8).
 
-### پیت‌فال: `template/SCHEMA.md` مسیر ثابت دارد / Pitfall: template/SCHEMA.md keeps hardcoded paths
+### قاعده: هیچ مسیر مطلقی در دستورهای قالب / Rule: no absolute path in a template command
 
-`src/setup.py` فقط `DOCLIB_ROOT` را در محیط ست می‌کند و **هیچ متنی را بازنویسی نمی‌کند**. `template/SCHEMA.md` هفده ارجاع literal به `/opt/data/documents` دارد، پس در نصب تازهٔ `--root ~/archive` هم همان مسیرها می‌مانند و هر دستور کپی‌شده به مسیر اشتباه می‌رود. `template/SKILL.md` درست از `$DOCLIB_ROOT` استفاده می‌کند — `SCHEMA.md` نه. قبل از تحویل قالب به کسی دیگر، این را با `grep -c "/opt/data/documents"` در آرشیو نصب‌شده چک کن.
-`src/setup.py` sets `DOCLIB_ROOT` in the environment and rewrites no text. `template/SCHEMA.md` carries seventeen literal `/opt/data/documents` paths, so a fresh `--root ~/archive` install keeps them and every copied command points at the wrong place. `template/SKILL.md` uses `$DOCLIB_ROOT` correctly; `SCHEMA.md` does not. Verify with `grep -c "/opt/data/documents"` on the installed archive before handing the template to anyone.
+قالب سه لایه دارد — `template/SKILL.md`، `template/SCHEMA.md`، `template/references/*.md` — و در هر سه `/opt/data/documents` با `$DOCLIB_ROOT` جایگزین می‌شود؛ یعنی هر دستور منتشرشده `python3 $DOCLIB_ROOT/doclib.py …` است. تولید مکانیکی، نه دستی: `sed 's|/opt/data/documents|$DOCLIB_ROOT|g'` روی نسخهٔ زنده، بعد بازبینی دستورها.
+**سنجه / Test:** `bash tools/check_portability.sh` (در ریپو) — باید «0 absolute command paths» بدهد؛ هر بازمانده یعنی فایل از زنده بازتولید نشده یا دستی ویرایش شده. الگو عمداً داخل اسکریپت است، نه در متن، وگرنه grep خودش را پیدا می‌کند.
+**نصب‌کننده / Installer:** `setup.py` در پایان `export DOCLIB_ROOT=<root>` را چاپ می‌کند. بدون آن `$DOCLIB_ROOT` خالی است و دستور به `python3 /doclib.py` تبدیل می‌شود — همان شکست، با ظاهر تازه. راه دوم: `doclib.py` وقتی `DOCLIB_ROOT` نباشد ریشه را از پوشهٔ خودش می‌گیرد، پس `cd <root> && python3 doclib.py …` بی‌export هم کار می‌کند.
 
 ## قرارداد صفحه ویکی / Wiki Page Contract
 
@@ -885,10 +886,10 @@ Full structure in `SCHEMA.md` → "Wiki Page Contract".
    **`rel_path_of()` has two branches:** inside `raw/` it stores relative to `raw/`, elsewhere inside the collection relative to the collection root. So `add` works on a wiki page and **must** be run on it, or `search` cannot find the page.
 - **`add` روی پوشه هم کار می‌کند و محدود به `raw/` نیست.** تست شده: `add` روی `collections/<c>/wiki/concepts/` هم می‌پذیرد و فایل‌ها را ایندکس می‌کند. هر مستندی که می‌گوید «پوشه هم باید داخل `raw/` باشد» غلط است.
    **`add` accepts a directory too, and directories are not limited to `raw/`.** Tested: `add` on `collections/<c>/wiki/concepts/` indexes the files inside it. Any doc claiming a directory must also sit under `raw/` is wrong.
-- **مسیر ریشه / Root path:** `DOCLIB_ROOT` یا پیش‌فرض `/opt/data/documents`. پوشه اسناد کنار `HOME` نیست (`HOME=/opt/data/home`).
+- **مسیر ریشه / Root path:** `DOCLIB_ROOT`، وگرنه پوشهٔ خود `doclib.py` (`Path(__file__).parent`) — هر نصب هر جا بدون export کار می‌کند. روی این ماشین همان `/opt/data/documents` است و پوشهٔ اسناد کنار `HOME` نیست (`HOME=/opt/data/home`).
    Not beside `HOME` (`HOME=/opt/data/home`).
-   > مسیرهای `/opt/data/documents` در این فایل **مخصوص همین ماشین** هستند. برای آرشیوی که جای دیگری نصب شده، `DOCLIB_ROOT` را ست کن و مسیرها را از آن بساز. نسخهٔ قابل حمل (بدون مسیر ثابت) در `template/SKILL.md` ریپوی قالب است.
-   > The `/opt/data/documents` paths in this file are **specific to this machine**. For an archive installed elsewhere, set `DOCLIB_ROOT` and derive paths from it. The portable version (no hardcoded paths) is `template/SKILL.md` in the template repo.
+   > `/opt/data/documents` در این فایل ریشهٔ همین ماشین است. برای نصب جای دیگر `DOCLIB_ROOT` را ست کن؛ `doclib.py` وقتی آن را نبیند ریشه را پوشهٔ خودش می‌گیرد، پس `python3 doclib.py` از ریشهٔ آرشیو هیچ متغیری لازم ندارد. نسخه‌های قابل حمل (ریشه = `$DOCLIB_ROOT`) در `template/SKILL.md`، `template/SCHEMA.md` و `template/references/*.md` هستند.
+   > `/opt/data/documents` in this file is this machine's root. For an archive installed elsewhere set `DOCLIB_ROOT`; `doclib.py` also defaults to its own directory, so `python3 doclib.py` from the archive root needs no variable at all. The portable copies (root replaced by `$DOCLIB_ROOT`) are `template/SKILL.md`, `template/SCHEMA.md` and `template/references/*.md`.
 - **نرمال‌سازی فارسی / Persian Normalization:** ذخیره با `normalize()`، ایندکس با `match_fold()`. دومی تهاجمی‌تر است تا «تأخیر» == «تاخیر» و «مسئول» == «مسیول».
    Storage via `normalize()`, indexing via `match_fold()`. Latter aggressive: "تأخیر" == "تاخیر", "مسئول" == "مسیول".
 - **`fts_key`** ستون جداگانه در `chunks` است که فرم fold‌شده را نگه می‌دارد — FTS روی آن ایندکس می‌شود، ولی نمایش از `text` اصلی می‌آید.
