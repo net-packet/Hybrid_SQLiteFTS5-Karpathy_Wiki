@@ -160,6 +160,22 @@ the source page. Source count is not a creation condition — it only decides ho
 many source pages the `## منابع` block links (one is enough). Two rows in one
 spreadsheet are still one source, which now just means one link.
 
+The threshold is **not the same for both classes**, because the two fail in
+different ways:
+
+- **An entity** (company, organisation, contractor, unit, person) needs a
+  dedicated section, a title, or the whole document. **Recurrence alone never
+  creates one**: a name repeated in every monthly payment table does not earn a
+  page a month.
+- **A concept, model-numbered piece of equipment, standard or named process**
+  has a second route: **2+ independent sources claim in their prose** — the name
+  appears in their text, not merely in a table cell, footnote or list. This
+  route exists only for this class, because these topics never take a heading
+  and recurrence is the only evidence of importance they will ever produce.
+
+The three-part test still applies on both routes; a dedicated section excuses
+none of it.
+
 Both halves run here, and both are silent:
 
 - **(a) Create** for topics this source treats as subjects.
@@ -210,7 +226,8 @@ Expect `✅ ایرادی در فایل‌های موجود پیدا نشد`. Sev
 orphan pages, pages missing from `index.md`, citations to a raw file that does
 not exist, pages with no citation at all, duplicate titles, and — as a
 **warning only** — topics repeated across 2+ source pages that still have no
-`entities/`/`concepts/` page (`[کاندید بدون صفحه]`). See [Wiki-Lint](Wiki-Lint.md).
+`entities/`/`concepts/` page (`[کاندید مفهوم]` for a concept, `[نام تکراری، فهرست‌شده]` for a
+name seen only in tables). See [Wiki-Lint](Wiki-Lint.md).
 
 That success line says "no problem in the files I looked at", not "nothing is
 missing". The candidate warning is how the second half of that sentence gets

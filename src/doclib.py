@@ -820,9 +820,13 @@ def _table_cells(text):
     return out
 
 
-def _cand_ok(n):
-    if not 3 <= len(n) <= 60 or not _FaRe.search(n):
+def _cand_ok(n, latin=False):
+    if not 3 <= len(n) <= 60:
         return False
+    if not _FaRe.search(n):
+        # در کانال «حکم در متن» نام لاتین (استاندارد/مدل تجهیز مثل ISO 10816) هم معتبر است
+        if not (latin and re.search(r"[A-Za-z]", n)):
+            return False
     if not re.search(r"[^\d۰-۹\s،,./%\-]", n):
         return False
     toks = n.split()
@@ -833,8 +837,22 @@ def _cand_ok(n):
     return True
 
 
+def _prose_norm(text):
+    """متن بدون خطوط جدول، نرمال‌شده — «حکم در متن» را از «فهرست در جدول» جدا می‌کند."""
+    lines = [l for l in text.splitlines() if not l.lstrip().startswith("|")]
+    return " " + _cand_norm(" ".join(lines)) + " "
+
+
 def _promotion_candidates(wiki_dir, pages, limit=10):
-    """نام‌هایی در جدول ≥۲ صفحهٔ منبع که صفحهٔ entities/ یا concepts/ ندارند."""
+    """نام‌های بی‌صفحه، تفکیک‌شده بر پایهٔ قاعدهٔ ۴ `SCHEMA.md`.
+
+    - «کاندید مفهوم»: نام در **متن** ≥۲ سند منبع آمده (حکم دارد) — مفهوم/تجهیز/
+      استاندارد/فرایند؛ آزمون سه‌جزئی هنوز باید پاس شود.
+    - «نام تکراری، فهرست‌شده»: فقط در سلول‌های جدول تکرار شده (مثل جدول
+      صورت‌پرداخت ماهانه) — برای **موجودیت** بخش اختصاصی لازم است، پس هشدار
+      است نه دعوت به ساخت.
+    خروجی: [(name, n_src_pages, n_claim_pages)]. هر دو دسته فقط هشدارند.
+    """
     src = [x for x in pages if x.startswith("sources/")]
     if len(src) < 2:
         return []
@@ -850,26 +868,32 @@ def _promotion_candidates(wiki_dir, pages, limit=10):
         for line in head:
             if line.startswith("# "):
                 have.add(_cand_norm(line[2:]))
-    spread = {}
+    spread, claims = {}, {}
     for page in src:
         try:
             text = (wiki_dir / page).read_text(encoding="utf-8")
         except Exception:
             continue
+        prose = _prose_norm(text)
         for cell in _table_cells(text):
             name = _cand_norm(cell)
             if name and _cand_ok(name):
                 spread.setdefault(name, set()).add(page)
+        for bold in re.findall(r"(?<!\*)\*\*([^*]{3,60})\*\*", text):
+            name = _cand_norm(bold)
+            if name and _cand_ok(name, latin=True) and f" {name} " in prose:
+                claims.setdefault(name, set()).add(page)
     out = []
-    for name, files in sorted(spread.items(), key=lambda kv: (-len(kv[1]), kv[0])):
-        if len(files) < 2:
-            continue
+    for name in set(spread) | set(claims):
         if any(name in h or h in name for h in have):
             continue
-        out.append((name, len(files)))
-        if len(out) >= limit:
-            break
-    return out
+        n_src = len(set(spread.get(name, set())) | set(claims.get(name, set())))
+        n_claim = len(claims.get(name, set()))
+        if n_src < 2 and n_claim < 2:
+            continue
+        out.append((name, n_src, n_claim))
+    out.sort(key=lambda x: (-x[2], -x[1], x[0]))
+    return out[:limit]
 
 
 def cmd_lint(args):
@@ -955,10 +979,16 @@ def cmd_lint(args):
                 issues.append((coll, "عنوان تکراری", f"«{t}»: {', '.join(ps)}"))
 
 
-        # ۷. کاندید بدون صفحه (هشدار — هرگز خطا، هرگز ingest را نمی‌بندد)
-        for name, n_src in _promotion_candidates(wiki_dir, pages):
-            issues.append((coll, "کاندید بدون صفحه",
-                           f"«{name}» در {n_src} صفحهٔ منبع، بی‌صفحه"))
+        # ۷. کاندید بی‌صفحه (هشدار — هرگز خطا، هرگز ingest را نمی‌بندد)
+        for name, n_src, n_claim in _promotion_candidates(wiki_dir, pages):
+            if n_claim >= 2:
+                issues.append((coll, "کاندید مفهوم",
+                               f"«{name}» در متن {n_claim} سند، بی‌صفحه"
+                               f" (کل {n_src} صفحهٔ منبع)"))
+            else:
+                issues.append((coll, "نام تکراری، فهرست‌شده",
+                               f"«{name}» در {n_src} صفحهٔ منبع — برای موجودیت"
+                               f" بخش اختصاصی لازم است"))
 
     print(f"ویکی: {page_count} صفحه در {len(dirs)} مجموعه\n")
     if not issues:
@@ -967,7 +997,8 @@ def cmd_lint(args):
         return 0
 
     order = ["لینک شکسته", "منبع گم‌شده", "صفحه یتیم", "در index نیست",
-             "صفحه بی‌منبع", "عنوان تکراری", "کاندید بدون صفحه"]
+             "صفحه بی‌منبع", "عنوان تکراری", "کاندید مفهوم",
+             "نام تکراری، فهرست‌شده"]
     counts = {}
     for coll in sorted({c for c, _, _ in issues}):
         rows = [i for i in issues if i[0] == coll]

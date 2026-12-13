@@ -71,6 +71,13 @@ A topic page is created when the source devotes **a dedicated section** to the t
 2. **The source holds concrete facts about it** — numbers, dates, commitments, counterparties — not just a name in a cell.
 3. **It filled 40 lines in 2–5 real sections.** If not, it stays a line in the source page. This is the anti-sprawl brake and it does most of the work.
 
+**آستانه بر حسب نوع صفحه / Threshold by page type:**
+- **موجودیت** (شرکت، سازمان، پیمانکار، واحد، شخص): فقط بخش اختصاصی/عنوان/تمامیت سند. **تکرار نام، صفحه نمی‌سازد** — نامی که در جدول صورت‌پرداخت هر ماه تکرار شود، به‌ازای هر ماه یک صفحه نمی‌گیرد.
+- **مفهوم، تجهیز مدل‌دار، استاندارد، فرایند نام‌برده:** دو راه دارد — (الف) بخش اختصاصی (مانند بالا)، **یا** (ب) **≥۲ سند مستقل درباره‌اش حکم دارند**: نامش در متن آن دو سند آمده باشد، نه فقط در سلول جدول، پانویس یا فهرست. راه (ب) فقط برای این دسته هست، چون هیچ‌وقت تیتر نمی‌گیرند و تکرار تنها شاهد اهمیتشان است.
+- آزمون سه‌جزئی در هر دو حالت برجاست؛ بخش اختصاصی چیزی از آن کم نمی‌کند.
+
+An **entity** (company, organisation, contractor, unit, person) needs a dedicated section / title / whole-document treatment — **recurrence alone never creates one**: a name repeated in every monthly payment table does not earn a page a month. A **concept, model-numbered piece of equipment, standard or named process** has two routes: (a) a dedicated section, or (b) **≥2 independent sources make a claim about it** — the name appears in their prose, not merely in a table cell, footnote or list. Route (b) exists only for this class, because they never take a heading and recurrence is the only evidence of importance. The three-part test still applies to both.
+
 **بدون تأیید قبلی / No prior approval:** ساخت و به‌روزرسانی این دو پوشه **بدون تأیید کاربر** انجام می‌شود؛ محتوا را مدل تعیین می‌کند. جای دروازهٔ تأیید را سه چیز می‌گیرد: (۱) آزمون سه‌جزئی بالا، (۲) بلوک `## منابع` با ≥۱ لینک صفحهٔ منبع و استناد هر ادعا، (۳) قاعدهٔ ۳ — گسترش بده، نساز. بازبینی **پس‌ازواقع** است: خود صفحه و بلوک `## منابع`اش را بخوان؛ غلط بود، پاکش کن یا بازنویسی کن — `raw/` تغییرناپذیر و صفحه فقط نمای مشتق‌شده از `sources/` است، پس چیزی از دست نمی‌رود. «قابل برگشت» یعنی همین، نه وجود git.
 Creating and updating these two directories happens **without user approval**; the model decides the content. Three things replace the approval gate: (1) the three-part test above, (2) a `## منابع` block with ≥1 source-page link and a citation per claim, (3) rule 3 — extend, don't create. Review is **post-hoc**: read the page and its `## منابع` block; if it is wrong, delete or rewrite it. `raw/` is immutable and the page is only a derived view of `sources/`, so nothing is lost — that is what reversible means here, and it does not depend on version control.
 

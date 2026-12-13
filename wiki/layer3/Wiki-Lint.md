@@ -23,7 +23,8 @@ Output on a clean wiki:
 | 4 | missing source | a citation to `../raw/...` where the file does not exist |
 | 5 | no citation | a `sources/` page containing no reference to `raw/` at all |
 | 6 | duplicate title | two pages whose first `# ` heading is identical |
-| 7 | **candidate without a page** — *warning* | a table-cell value repeated in 2+ `sources/` pages with no `entities/`/`concepts/` page |
+| 7 | **concept candidate** — *warning* (`[کاندید مفهوم]`) | a name appearing in the **prose** of 2+ `sources/` pages with no `entities/`/`concepts/` page — a standard, equipment model or named process (rule 4's second route to `concepts/`) |
+| 7b | **repeated name, listed only** — *warning* (`[نام تکراری، فهرست‌شده]`) | a name found only in **table cells** across 2+ `sources/` pages — for an **entity** this is never a reason to create a page; a dedicated section is required |
 
 Check 7 is deliberately not an error. It answers the question the other six
 cannot: what is **missing**, rather than what is malformed. It never blocks

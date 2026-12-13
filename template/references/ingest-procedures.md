@@ -24,8 +24,8 @@ Complete ingest flow (10 steps)
 | 9 | **ارتقا و به‌روزرسانی / Promote and update** — موضوعاتی که این سند بخشی اختصاصی به آن‌ها داده، و موضوعاتی که صفحه دارند و واقعیت تازه گرفته‌اند | بدون تأیید؛ صفحهٔ تازه در `wiki/entities/`/`wiki/concepts/` یا گسترش صفحهٔ موجود + `## منابع` با ≥۱ لینک صفحهٔ منبع |
 | 10 | اجرای `lint` / Run `lint` | `doclib.py lint -c <coll>` — **صفر خطا** |
 
-**گام ۹ را با خروجی `lint` نسنج.** فهرست `[کاندید بدون صفحه]` فقط **سلول‌های کوتاه جدول** را می‌بیند و شرطش تکرار در **≥۲ صفحهٔ منبع** است — نه دروازهٔ ساخت. سندی که موضوعش را در یک بخش روایی آورده (نه در سلول جدول) در آن فهرست غایب است. سنجیدن گام ۹ با آن فهرست = انجام‌ندادن گام ۹.
-**Do not evaluate step 9 from `lint` output.** That list only sees **short table cells** repeated across **2+ source pages** — it is a hint, not the creation gate. A document that introduces a topic in a narrative section (not a table cell) is absent from it. Judging step 9 by that list is not performing step 9.
+**گام ۹ را با خروجی `lint` نسنج.** فهرست کاندیدها فقط **شکل ظهور نام** را می‌بیند، نه اهمیتش: `[کاندید مفهوم]` = نام در **متن** ≥۲ سند منبع آمده (راه دوم ساخت `concepts/`، قاعدهٔ ۴)؛ `[نام تکراری، فهرست‌شده]` = نام فقط در **سلول جدول** تکرار شده (برای موجودیت هیچ ارزش ساخت ندارد). هیچ‌کدام دروازهٔ ساخت نیستند. سنجیدن گام ۹ با این فهرست = انجام‌ندادن گام ۹.
+**Do not evaluate step 9 from `lint` output.** The candidate list sees only **how a name appears**, not how much it matters: `[کاندید مفهوم]` / *concept candidate* = the name occurs in the **prose** of 2+ source pages (rule 4's second route to a `concepts/` page); `[نام تکراری، فهرست‌شده]` / *repeated name, listed only* = found only in **table cells** (worth nothing for an entity page). Neither is the creation gate; judging step 9 by that list is not performing step 9.
 
 **نوشتن «promote: هیچ» در `log.md` یک ادعاست، نه انجام کار.** تا وقتی هر سه آزمون (نام مشخص، واقعیت مشخص در سند، توان ۴۰ خط) جدا سنجیده نشده، این خط را ننویس. و اگر موضوعی صفحه داشت و واقعیت تازه گرفت، `updated:` هم در گزارش بیاید — نبودنش یعنی گام (ب) اجرا نشده.
 **Writing "promote: none" in `log.md` is a claim, not the work.** Do not write it until all three tests (specific name, concrete facts, 40 lines) have been checked. And if an existing page gained facts, report `updated:` too — its absence means step (b) was skipped.
@@ -45,8 +45,8 @@ Prerequisites before step 1
 - موضوع تشخیص داده شد؟ / Topic identified?
 - مجموعه **پیشنهاد** و **تأیید** شد؟ / Collection **proposed** and **approved**?
 - اگر در دو مجموعه جا داشت → **بپرس** / If it fits two, **ask**
-- **خروجی `lint` قبلی همین مجموعه را خواندی؟** کاندیدهای بی‌صفحهٔ آن صف گام ۹‌اند؛ بدون این خواندن هر پاس از صفر شروع می‌کند و کاندیدهای قدیمی هرگز ارتقا نمی‌یابند (sweep جداگانه وجود ندارد).
-- **Did you read this collection's previous `lint` output?** Its page-less candidates are step 9's queue; without that read every pass starts from zero salience and old candidates are never promoted (there is no separate sweep).
+- **خروجی `lint` قبلی همین مجموعه را خواندی؟** کاندیدهای مفهومی آن صف گام ۹‌اند؛ بدون این خواندن هر پاس از صفر شروع می‌کند و کاندیدهای قدیمی هرگز ارتقا نمی‌یابند (sweep جداگانه وجود ندارد).
+- **Did you read this collection's previous `lint` output?** Its concept candidates are step 9's queue; without that read every pass starts from zero salience and old candidates are never promoted (there is no separate sweep).
 
 ## PDF / DOCX / XLSX / PPTX / TXT / MD / CSV
 
