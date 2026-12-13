@@ -20,10 +20,24 @@ Structural lint (script: `doclib.py lint`)
 | **در index نیست** / Not in index | صفحه هست ولی در `index.md` فهرست نشده / exists but unlisted | مثل یتیم — به `index.md` اضافه کن / Same as orphan |
 | **بدون منبع** / No sources | صفحهٔ `sources/` بدون بخش `## Sources` / missing `## Sources` | `## Sources` با حداقل یک ارجاع بگذار / Add `## Sources` with at least one citation |
 | **عنوان تکراری** / Duplicate title | دو صفحه با `# Title` یکسان / two pages with the same title | یکی را تغییر نام بده و `index.md` را آپدیت کن / Rename one and update `index.md` |
+| **کاندید مفهوم** / Concept candidate (بررسی ۷، **هشدار** / check 7, **warning**) | نامی که در **متن** ≥۲ سند منبع آمده (پرزنگ/`**…**`) و صفحهٔ `entities/`/`concepts/` ندارد — استاندارد، مدل تجهیز، فرایند نام‌برده / a name appearing in the **prose** of ≥2 source documents with no page: standard, equipment model, named process | راه دومِ ساخت `concepts/` برابر قاعدهٔ ۴ است — ولی آزمون سه‌جزئی هم باید پاس شود؛ وگرنه عمداً رد کن / This is rule 4's second route to a `concepts/` page — still subject to the three-part test; otherwise leave it, deliberately |
+| **نام تکراری، فهرست‌شده** / Repeated name, listed only (هشدار / warning) | نامی که فقط در **سلول‌های جدول** ≥۲ سند تکرار شده (جدول صورت‌پرداخت و مانند آن) / a name found only in **table cells** across ≥2 documents | برای **موجودیت** تکرار جدولی صفحه نمی‌سازد؛ بخش اختصاصی لازم است / For an **entity**, table recurrence never creates a page — it needs a dedicated section |
 
 ```bash
 python3 /opt/data/documents/doclib.py lint -c <collection>
 ```
+
+**شش بررسی خطا + یک هشدار.** بررسی ۷ هشدار است نه خطا: سقف ۱۰ در هر مجموعه و exit code همیشه ۰ — تا هرگز ingest را نبندد.
+
+**Six error checks + one warning.** Check 7 is a warning, capped at 10 per collection, never a non-zero exit — it must never block an ingest.
+
+**بررسی ۷ فقط سلول‌های جدول را می‌بیند.** موضوعی که در متن روایی تکرار شده دیده نمی‌شود، و املاهای مختلف یک نام merge نمی‌شوند («صنم»/«صنام»). پس مکملِ آستانهٔ ارتقاست نه جانشینش؛ `lint` هیچ‌وقت مدرک کامل‌بودن ویکی نیست. پیام تمیزش را هم به همین معنا بخوان: «در چیزهایی که نگاه کردم مشکلی نبود»، نه «چیزی کم نیست».
+
+**Check 7 reads table cells only.** A topic argued in prose is invisible and spelling variants stay separate. It complements the promotion threshold, it does not replace it; `lint` is never proof the wiki is complete — read its clean line as "no problem among the files I looked at".
+
+**قبل از اعتماد به هر بررسی اکتشافی، روی داده‌ای که جوابش را از قبل می‌دانی اجرا کن** — باید دقیقاً همان مجموعه را بدهد، نه بیشتر نه کمتر. بررسی ۷ چند بار بازنویسی شد (نرمال‌سازی ی/ک و ZWNJ، حذف سطر `|---:|`، حذف سرستون/واحد/عدد خالص) تا روی office-works فقط همان چهار پیمانکارِ تکرارشده را بدهد و روی مجموعه‌های تک‌منبعی هیچ. اگر بررسی نویزی است، اول آن را تیون کن بعد نصبش کن.
+
+**Validate any heuristic check against data whose answer you already know before installing it** — it must return exactly that set, no more, no fewer. Tune on real data until the noise stops rather than shipping it and telling the reader to ignore the noise.
 
 ## لینت محتوایی (انسانی، نه اسکریپت)
 
@@ -114,11 +128,11 @@ Every `wiki/sources/` page MUST have:
 Minimal wiki scaling
 
 - `sources/` — همیشه ساخته می‌شود (یکی به ازای هر منبع).
-- `entities/` — فقط وقتی موضوع در **چند منبع** آمده باشد.
-- `concepts/` — فقط وقتی اصطلاح در **چند منبع** آمده باشد.
-- یک منبع → فقط صفحهٔ `sources/`. جلوی صفحه‌های نیمه‌خالی ویکی را می‌گیرد.
+- `entities/` و `concepts/` — وقتی سند به موضوع **بخشی اختصاصی** داده (یا در عنوان/تمامیت سند است) **و** آزمون سه‌جزئی را پاس کند: نام مشخص، واقعیت مشخص در سند (عدد/تاریخ/تعهد)، توان پر کردن ۴۰ خط در ۲–۵ بخش. **تعداد منابع شرط ساخت نیست** — ولی آستانه بر حسب نوع صفحه یکسان نیست: **موجودیت** (شرکت/پیمانکار/واحد) فقط با بخش اختصاصی؛ **مفهوم/تجهیز مدل‌دار/استاندارد/فرایند** یک راه دوم هم دارد: حکم در **متن** ≥۲ سند مستقل. دو ردیف در یک شیت = **یک** منبع = یک لینک.
+- نام در گذر، یک سلول بی‌پشتوانه → فقط صفحهٔ `sources/`. جلوی صفحه‌های نیمه‌خالی ویکی را می‌گیرد.
+- ساخت و آپدیتشان **تأیید کاربر لازم ندارد** — جزئیات و سه نگهبان جانشین در `SKILL.md` و `references/wiki-promotion.md`.
 
 - `sources/` — always created (one per source).
-- `entities/` — only when a topic appears in **multiple sources**.
-- `concepts/` — only when a term appears in **multiple sources**.
-- One source → only the `sources/` page. Prevents half-empty wiki pages.
+- `entities/` / `concepts/` — when the source devotes **a dedicated section** to the topic (or it is the title / whole subject) **and** it passes the three-part test: a specific name, concrete facts in the source (numbers, dates, commitments), substance for 40 lines in 2–5 sections. **Source count is not a creation condition.** Two rows in one sheet = **one** source = one link.
+- A name in passing, a cell with nothing behind it → only the `sources/` page. Prevents half-empty pages.
+- Creating them needs **no user approval** — see `SKILL.md` and `references/wiki-promotion.md`.

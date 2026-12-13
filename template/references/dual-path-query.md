@@ -115,6 +115,9 @@ An analytical question is answered on the wiki page — the same table, with a c
 
 ## نمودار فارسی با matplotlib / Persian Chart with matplotlib
 
+**نسخهٔ عملیاتی (نصب کاربر، اسکریپت آماده، قالب ارائه) در `references/persian-charts.md`** — قبل از ساختن نمودار آن را هم بخوان.
+**The runnable form (user-install paths, script, presentation layout) is in `references/persian-charts.md`** — read it before building the charts.
+
 **رشتهٔ خام بده — `arabic_reshaper` و `python-bidi` را نصب نکن.** matplotlib از نسخهٔ ۳.۸ به بعد با موتور `raqm`/harfbuzz خودش حروف فارسی را می‌چسباند و راست‌به‌چپ می‌چیند. اعمال `get_display(arabic_reshaper.reshape(s))` یعنی **دو بار** شکل‌دهی: متن درست چیده می‌شود و بعد آینه می‌شود.
 **Pass the raw string — do not install `arabic-reshaper` or `python-bidi`.** matplotlib ≥3.8 shapes and bidi-orders Persian itself via `raqm`/harfbuzz. Wrapping the text in `get_display(arabic_reshaper.reshape(s))` shapes it **twice** and mirrors the result.
 

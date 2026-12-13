@@ -26,6 +26,9 @@ Step 1: Search — does the book already exist?
 > **پیش‌شرط: کاربر گفته منبع کتاب است.** اگر هنوز نگفته، اول Source Gate را اجرا کن (`SKILL.md` → «منبع‌سنجی پیش از آرشیو»): **یک** سؤال — «منبع این جمله چیست؟». **هرگز نپرس «این کتاب از قبل هست یا نه»** — این مرحله وظیفهٔ توست.
 > **Precondition: the user has said the source is a book.** If not, run the Source Gate first (`SKILL.md` → Source Gate): **one** question — "what is this sentence's source?". **Never ask "does this book already exist"** — that step is yours.
 
+> **اگر کاربر لینک صفحهٔ فروش/معرفی کتاب را فرستاد** («مشخصاتش را از اینجا چک کن») → صفحه را با `web_extract` بخوان و عنوان/نویسنده/ویرایش/سال/ناشر/ISBN را از همان‌جا بردار. این مرحلهٔ ۳ (فیلدهای گم‌شده) را حذف نمی‌کند — دوباره پیش‌نمایش بگیر و تأیید بخواه، چون استخراج خودکار می‌تواند ویرایش را از نسخهٔ دیگری بردارد. کتابی که کاربر «در حال خواندن» است اغلب در آرشیو نیست؛ نبودنش یعنی منبع تازه، نه اینکه چیزی را جا انداخته‌ای.
+> **If the user sends a product/listing URL for the book** ("check its details here") → read the page with `web_extract` and take title/author/edition/year/publisher/ISBN from it. This does **not** collapse step 3 — still show the preview and get approval, because auto-extraction can pick the wrong edition. A book the user is "currently reading" is usually new to the archive; absence means a fresh source, not that you missed something.
+
 ```bash
 python3 /opt/data/documents/doclib.py ur-list
 python3 /opt/data/documents/doclib.py search "<عنوان>"
